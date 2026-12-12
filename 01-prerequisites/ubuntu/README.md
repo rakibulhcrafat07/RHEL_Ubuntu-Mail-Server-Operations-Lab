@@ -664,7 +664,7 @@ VirtualBox → `mail02-ubuntu` → **Snapshots** → **Take** → name **`01-bas
 
 That was **after** Steps 1 to 6 (OS, hostname, static IP, upgrade, firewall) and **before** Step 7 (dnsmasq started at 01:05). So `01-base-clean` does not contain the lab DNS, PTR or `/backup`. The `Current State (changed)` line in the screenshot confirms this.
 
-**Next:** take a new snapshot, for example `02-prereq-done`, before installing a mail platform.
+**To do:** take a new snapshot `01-prereq-done` (like RHEL) before installing a platform, so the save point includes dnsmasq, PTR and `/backup`.
 
 ![Snapshot 01-base-clean](screenshots/16-virtualbox-snapshot.png)
 
