@@ -5,9 +5,9 @@ Confirm everything a mail platform needs **before** installing it.
 
 The checklist is split by OS, because the commands differ (firewall, MAC, time sync, packages):
 
-| OS | Checklist | Lab records |
+| OS | Checklist | Status |
 |---|---|---|
-| Ubuntu | [`ubuntu/README.md`](ubuntu/README.md) | [`ubuntu/lab-record-mail02.md`](ubuntu/lab-record-mail02.md) (Ubuntu 22.04.5) |
+| Ubuntu | [`ubuntu/README.md`](ubuntu/README.md) | mail02, Ubuntu 22.04.5: 14 of 16 done |
 | RHEL | [`rhel/README.md`](rhel/README.md) | Not built yet |
 
 Both checklists cover the same 16 items, in the same order, so results can be compared side by side.

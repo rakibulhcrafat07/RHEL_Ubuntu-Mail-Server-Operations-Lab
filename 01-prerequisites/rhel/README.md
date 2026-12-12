@@ -1,6 +1,6 @@
 # Pre-deployment Checklist: RHEL
 
-Use this before installing a mail platform on RHEL 8/9. Record each real run as a lab record in this folder, the same way as [`../ubuntu/lab-record-mail02.md`](../ubuntu/lab-record-mail02.md).
+Use this before installing a mail platform on RHEL 8/9. Fill results, screenshots and notes into this file, the same way as [`../ubuntu/README.md`](../ubuntu/README.md).
 
 > Status: RHEL lab VM (`mail01-rhel9`) not built yet. No results recorded.
 
