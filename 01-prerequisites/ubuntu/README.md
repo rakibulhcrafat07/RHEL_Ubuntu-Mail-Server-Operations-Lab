@@ -128,13 +128,8 @@ ip route                                               # show the routing table 
 
 1. **Error:** `sudo: unable to resolve host mail02.lab.example.com: No address associated with hostname`
    and `hostname: No address associated with hostname`.
-   - **Why:** we gave the machine a new name, but nothing yet told it which IP that name has.
-   - **Fix:** add this line to `/etc/hosts` (edit with `sudo nano /etc/hosts`):
-     ```text
-     192.168.1.159   mail02.lab.example.com   mail02
-     ```
-     Order matters: **IP, then FQDN, then short name**. On Ubuntu also remove the `127.0.1.1 ...` line that the installer adds, otherwise the name points to a loopback address.
-   - **Verify:** `hostname -f` prints `mail02.lab.example.com`, and `getent hosts mail02.lab.example.com` prints the IP.
+   - **Why:** we gave the machine a new name, but nothing yet told it which IP that name has (`/etc/hosts` still had the old name on `127.0.1.1`).
+   - **Fix:** in Step 5.1: remove the `127.0.1.1 ...` line that the Ubuntu installer adds, and add `192.168.1.159 mail02.lab.example.com mail02`. Order matters: **IP, then FQDN, then short name**.
 
 2. **`timedatectl`:**
    - `Time zone: Asia/Dhaka (+06, +0600)`: time zone set.
@@ -146,13 +141,13 @@ ip route                                               # show the routing table 
    - `default via 192.168.1.1 dev enp0s3 proto dhcp ...`: all internet traffic goes to the router `192.168.1.1`.
    - `proto dhcp` means the IP was still **given by the router automatically** (DHCP). A server needs a fixed IP, so this is changed in Step 5.
 
-4. `cat /etc/netplan/*.yaml` gave `Permission denied`: netplan files are readable only by root. Use `sudo cat`.
+4. `cat /etc/netplan/*.yaml` gave `cat: /etc/netplan/50-cloud-init.yaml: Permission denied`: netplan files are readable only by root. Use `sudo cat`. This is the cloud-init DHCP config that Step 5.2 replaces.
 
 ![Hostname, timedatectl, ip route](screenshots/07-hostname-timezone-route.png)
 
 ---
 
-## Step 5: Static IP, upgrade, extend `/`, reboot
+## Step 5: Fix /etc/hosts, static IP, extend `/`, upgrade, reboot
 
 ### Basic terms
 
@@ -164,46 +159,167 @@ ip route                                               # show the routing table 
 | **`/24`** (subnet mask) | Means the first 3 numbers (`192.168.1.`) are the local network: 256 addresses. | Same as `255.255.255.0`. |
 | **netplan** | Ubuntu's network configuration tool. You write a YAML file in `/etc/netplan/`, then run `netplan apply`. | This is where the static IP lives. |
 | **YAML** | A text format where **indentation (spaces) is meaning**. Never use tabs. | A single wrong space breaks the network config. |
-| **cloud-init** | A tool that configures a machine on first boot. On Ubuntu Server it writes `50-cloud-init.yaml`. | It can overwrite your static IP on reboot, so its network part was disabled. |
-| **LVM** (Logical Volume Manager) | A layer between disks and filesystems: disks → **PV** (physical volume) → **VG** (volume group, a pool) → **LV** (logical volume, what you format and mount). | You can grow a filesystem later without reinstalling. That is how `/` grew from 38 GB to 77 GB here. |
+| **cloud-init** | A tool that configures a machine on first boot. On Ubuntu Server it writes `/etc/netplan/50-cloud-init.yaml` (DHCP). | It can overwrite your static IP on reboot, so its network part is disabled. |
+| **systemd-resolved** | Ubuntu's built-in DNS helper. Programs ask it (on `127.0.0.53`), it asks the real DNS servers. | It has to pick up new DNS servers after a network change. |
+| **LVM** (Logical Volume Manager) | A layer between disks and filesystems: disk → **PV** (physical volume) → **VG** (volume group, a pool) → **LV** (logical volume, what you format and mount). | You can grow a filesystem later without reinstalling. That is how `/` grew from 39 GB to 78 GB here. |
+| **Extent** | The block size LVM counts in (4 MiB by default). | Output shows sizes in extents too. |
+| **Filesystem resize** | Growing the LV makes the "box" bigger; the filesystem inside (ext4) must be grown too. | Without it, `df` still shows the old size. |
 | **Reboot** | Restart. | Proves the settings survive a restart. A setting that is lost on reboot is not done. |
 
-### What was done
+### 5.1 Fix `/etc/hosts` (the error from Step 4)
 
-1. **Static IP** in `/etc/netplan/01-static.yaml`: address `192.168.1.159/24`, gateway `192.168.1.1`, DNS servers `1.1.1.1` and `8.8.8.8` at first (changed to `127.0.0.1` in Step 7). The cloud-init network config was disabled so it would not overwrite this file. A netplan file of this kind looks like:
-   ```yaml
-   network:
-     version: 2
-     ethernets:
-       enp0s3:
-         dhcp4: false
-         addresses: [192.168.1.159/24]
-         routes:
-           - to: default
-             via: 192.168.1.1
-         nameservers:
-           addresses: [1.1.1.1, 8.8.8.8]
-   ```
-   Apply safely with `sudo netplan try` (it rolls back after 120 seconds if you lose the connection), then `sudo netplan apply`.
+```bash
+sudo sed -i '/127.0.1.1/d' /etc/hosts                                         # delete the line that contains 127.0.1.1
+echo "192.168.1.159 mail02.lab.example.com mail02" | sudo tee -a /etc/hosts   # add: IP  FQDN  short name
+hostname -f
+```
 
-2. **Full upgrade** so all 69 pending updates were installed:
-   ```bash
-   sudo apt update          # refresh the package list
-   sudo apt full-upgrade -y # install all updates
-   ```
+| Part | Meaning |
+|---|---|
+| `sed -i '/PATTERN/d' FILE` | Delete every line that matches the pattern, editing the file in place. |
+| `tee -a` | Append the line to the file (as root, through `sudo`). |
 
-3. **Extend `/` to the whole disk.** The installer left ~39 GB free in the volume group. Typical commands:
-   ```bash
-   sudo vgs                                              # VFree column shows the unused space
-   sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv # -l +100%FREE = take all free space, -r = also grow the filesystem
-   df -h /                                               # check the new size
-   ```
+**Real output:**
+```text
+sudo: unable to resolve host mail02.lab.example.com: No address associated with hostname
+sudo: unable to resolve host mail02.lab.example.com: No address associated with hostname
+192.168.1.159 mail02.lab.example.com mail02
+mail02.lab.example.com
+```
+The two `sudo` warnings come from the commands that ran **before** the fix was written. The last line, `mail02.lab.example.com`, is `hostname -f` working. Fixed.
 
-4. **Reboot**: `sudo reboot`.
+### 5.2 Static IP with netplan
 
-### What the output showed after reboot (real)
+```bash
+echo "network: {config: disabled}" | sudo tee /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+sudo mv /etc/netplan/50-cloud-init.yaml /root/50-cloud-init.yaml.bak
+sudo tee /etc/netplan/01-static.yaml > /dev/null <<'EOF'
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses: [192.168.1.159/24]
+      routes:
+        - to: default
+          via: 192.168.1.1
+      nameservers:
+        addresses: [1.1.1.1, 8.8.8.8]
+EOF
+sudo chmod 600 /etc/netplan/01-static.yaml
+sudo netplan apply
+ip -br a
+ping -c 3 google.com
+```
+
+| Line | Meaning |
+|---|---|
+| `network: {config: disabled}` → `99-disable-network-config.cfg` | Tell cloud-init to stop managing the network, so it never rewrites the config on boot. |
+| `mv 50-cloud-init.yaml /root/...bak` | Move the old DHCP config out of `/etc/netplan/` (kept as a backup, not deleted). |
+| `enp0s3:` | The network card this config is for. |
+| `dhcp4: false` | Do not ask the router for an IP. |
+| `addresses: [192.168.1.159/24]` | The fixed IP and network size. |
+| `routes: - to: default via: 192.168.1.1` | Send all non-local traffic to the router (the gateway). |
+| `nameservers: addresses: [1.1.1.1, 8.8.8.8]` | DNS servers (Cloudflare and Google). Changed to `127.0.0.1` in Step 7. |
+| `chmod 600` | Only root can read/write the file. netplan warns if the file is readable by others. |
+| `netplan apply` | Load the new config now. |
+| `ip -br a` | Brief list of interfaces and their IPs. |
+
+**Real output:**
+```text
+network: {config: disabled}
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+enp0s3           UP             192.168.1.159/24 fe80::a00:27ff:fe39:3928/64
+ping: google.com: Temporary failure in name resolution
+```
+- `enp0s3 UP 192.168.1.159/24`: the static IP is active.
+- `fe80::...`: an automatic IPv6 link-local address. Normal, ignore it.
+- **Problem:** `Temporary failure in name resolution` = DNS does not work yet.
+
+### 5.3 Fix the DNS failure
+
+First find out whether it is the **network** or only **DNS**:
+
+```bash
+ping -c 3 1.1.1.1                         # ping an IP directly, no DNS needed
+sudo systemctl restart systemd-resolved   # make the DNS helper reload the new DNS servers
+resolvectl status enp0s3                  # which DNS servers does enp0s3 use now?
+ping -c 3 google.com                      # try a name again
+```
+
+**Real output:**
+```text
+3 packets transmitted, 3 received, 0% packet loss          <- ping 1.1.1.1 works: network and gateway are fine
+Link 2 (enp0s3)
+     DNS Servers: 1.1.1.1 8.8.8.8                          <- the new DNS servers are in use
+PING google.com (142.250.204.174) ...
+3 packets transmitted, 3 received, 0% packet loss          <- names resolve again
+```
+- **Cause:** after `netplan apply`, `systemd-resolved` had not yet picked up the new DNS servers.
+- **Fix:** `sudo systemctl restart systemd-resolved`.
+- **Lesson:** when "ping by name" fails, always try "ping by IP". If the IP works, the problem is DNS, not the network.
+
+### 5.4 Extend `/` to the whole disk
+
+The installer gave `/` only ~39 GB and left ~39 GB unused in the volume group (Step 2).
+
+```bash
+sudo lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv   # give the LV all free space in the VG
+sudo resize2fs /dev/ubuntu-vg/ubuntu-lv               # grow the ext4 filesystem to fill the LV
+df -h /                                               # show the new size
+```
+
+| Part | Meaning |
+|---|---|
+| `lvextend` | Make a logical volume bigger. |
+| `-l +100%FREE` | `-l` counts in extents; `+100%FREE` = add all free space. |
+| `/dev/ubuntu-vg/ubuntu-lv` | The LV path: `/dev/<VG name>/<LV name>`. |
+| `resize2fs` | Grow (or shrink) an ext2/3/4 filesystem. Works **online**, while mounted. |
+| `df -h /` | Disk free for `/`, human-readable sizes. |
+
+**Real output:**
+```text
+Size of logical volume ubuntu-vg/ubuntu-lv changed from <39.00 GiB (9983 extents) to <78.00 GiB (19967 extents).
+Logical volume ubuntu-vg/ubuntu-lv successfully resized.
+resize2fs 1.46.5 (30-Dec-2021)
+Filesystem at /dev/ubuntu-vg/ubuntu-lv is mounted on /; on-line resizing required
+The filesystem on /dev/ubuntu-vg/ubuntu-lv is now 20446208 (4k) blocks long.
+
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv   77G  7.3G   66G  10% /
+```
+- LV grew from 39 GiB to 78 GiB, and the filesystem followed. `/` now has **66 GB free**.
+- `/dev/mapper/ubuntu--vg-ubuntu--lv` is the same LV under another name (dashes are doubled in mapper names).
+- Shortcut for next time: `sudo lvextend -r -l +100%FREE ...` (`-r` runs the filesystem resize for you).
+- The first `Sorry, try again.` was just a mistyped sudo password.
+
+### 5.5 Upgrade all packages
+
+```bash
+sudo apt update && sudo apt -y upgrade
+```
+
+| Part | Meaning |
+|---|---|
+| `apt update` | Download the latest package lists. Installs nothing. |
+| `&&` | Run the next command only if the first one succeeded. |
+| `apt -y upgrade` | Install all available updates; `-y` = answer yes. |
+
+**Real output (summary):**
+- `63 packages can be upgraded.`
+- `62 upgraded, 7 newly installed, 0 to remove and 1 not upgraded.`
+- `The following packages have been kept back: tmux`: `upgrade` will not install an update that needs a new extra package. Harmless here. (`sudo apt full-upgrade` would take it.)
+- Updated packages include security-relevant ones: `apparmor`, `cryptsetup`, `lvm2`, `netplan.io`, `nftables`, `snapd`.
+
+### 5.6 Reboot and check
+
+```bash
+sudo reboot
+```
+
+**Real output after reboot (console):**
 - `Ubuntu 22.04.5 LTS mail02.lab.example.com tty1`: the login screen now shows the **FQDN**.
-- `Usage of /: 9.4% of 76.47GB`: `/` is now **~77 GB**. The extend worked.
+- `Usage of /: 9.4% of 76.47GB`: `/` is **~77 GB**. The extend survived the reboot.
 - `0 updates can be applied immediately`: fully upgraded.
 - `IPv4 address for enp0s3: 192.168.1.159`: same IP after reboot. The static IP works.
 - `Last login: ... from 192.168.1.129 on pts/0`: the previous login came over SSH from the host PC.
@@ -490,7 +606,8 @@ That was **after** Steps 1 to 6 (OS, hostname, static IP, upgrade, firewall) and
 | `sudo: unable to resolve host` after renaming | New hostname not in `/etc/hosts` | Add `IP FQDN short` to `/etc/hosts` |
 | dnsmasq fails: port 53 already in use | `systemd-resolved` stub on `127.0.0.53:53` | `listen-address=127.0.0.1,<IP>` + `bind-interfaces` |
 | `dig -x` without `@127.0.0.1` also returns `mail02.` | systemd-resolved also answers from `/etc/hosts` | Query dnsmasq directly to check the real PTR |
-| Ubuntu installer gives `/` only half the disk | Default guided LVM layout | Extend the LV after install, or size it in the installer |
+| Ubuntu installer gives `/` only half the disk | Default guided LVM layout | `lvextend -l +100%FREE` + `resize2fs` (Step 5.4) |
+| `Temporary failure in name resolution` after `netplan apply` | systemd-resolved had not picked up the new DNS servers | `sudo systemctl restart systemd-resolved` (Step 5.3) |
 | dnsmasq listens on port 53 | | Zimbra and Carbonio can run their own DNS cache on port 53. Decide before install which one keeps the port. |
 | `/backup` is on the same virtual disk | | Practice only. A real backup must be on another disk or host (see `../../07-backup-restore/`). |
 
