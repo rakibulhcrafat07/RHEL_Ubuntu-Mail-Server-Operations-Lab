@@ -4,7 +4,7 @@ Server: `mail02.lab.example.com`, Ubuntu 22.04.5 LTS, VirtualBox lab. Date: 2026
 
 **Status: 14 of 16 done.** Item 9 (external port check) waits until a mail platform is installed. Item 13 (separate mail-store volume) skipped on purpose for the lab.
 
-All screenshots are in [`screenshots/`](screenshots/).
+All screenshots are in [`screenshots/`](screenshots/). The virtual disk serial is greyed out, following [`SANITIZATION.md`](../../SANITIZATION.md).
 
 ## Checklist
 

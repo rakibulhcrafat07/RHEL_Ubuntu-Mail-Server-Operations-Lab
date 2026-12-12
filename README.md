@@ -1,6 +1,15 @@
-# RHEL Mail Server Operations Lab
+# RHEL & Ubuntu Mail Server Operations Lab
 
-Deployment, onboarding, operations and troubleshooting runbooks for self-hosted mail platforms: **Zimbra**, **Carbonio** and **Stalwart**.
+Deployment, onboarding, operations and troubleshooting runbooks for self-hosted mail platforms: **Zimbra**, **Carbonio** and **Stalwart**, practiced on both **RHEL 9** and **Ubuntu 22.04**. Every result is from a real lab run, with screenshots.
+
+## Lab servers
+
+| VM | OS | FQDN | IP (lab) | vCPU / RAM / disk | Snapshot | Status |
+|---|---|---|---|---|---|---|
+| `mail01-rhel9` | RHEL 9.9 | `mail01.lab.example.com` | `192.168.1.126` | 4 / 8 GB / 80 GB | `01-prereq-done` | Prerequisites done |
+| `mail02-ubuntu` | Ubuntu 22.04.5 LTS | `mail02.lab.example.com` | `192.168.1.159` | 4 / 8 GB / 80 GB | `01-base-clean` | Prerequisites done |
+
+Host: Windows PC with VirtualBox (bridged network). No public domain yet: each VM runs `dnsmasq` as lab DNS for `lab.example.com` (A, MX, PTR). Topology: [`docs/architecture.md`](docs/architecture.md).
 
 Every document follows one rule: **Objective → Steps → Verification → Troubleshooting → Lessons learned.**
 
@@ -8,7 +17,7 @@ Every document follows one rule: **Objective → Steps → Verification → Trou
 
 | Folder | Content |
 |---|---|
-| `01-prerequisites/` | Pre-deployment checklist (FQDN, DNS, time, ports, sizing) |
+| `01-prerequisites/` | Pre-deployment checklist, split into [`ubuntu/`](01-prerequisites/ubuntu/README.md) and [`rhel/`](01-prerequisites/rhel/README.md) |
 | `02-deployment/` | Per-platform deployment records + comparison |
 | `03-dns-and-deliverability/` | MX, SPF, DKIM, DMARC, PTR with verification |
 | `04-tls-certificates/` | Certificate issue, deploy, renew, expiry monitoring |
@@ -32,14 +41,14 @@ DKIM_SELECTOR=<selector> ./scripts/mail-diag.sh example.com mail.example.com
 
 ## How to keep this repo updated
 
-1. After each real task, copy the matching file from `templates/` into the right folder.
-2. Fill it in with **sanitized** details (see `SANITIZATION.md`).
+1. After each real task, write the steps, real output and screenshots into **that folder's `README.md`** (screenshots in a `screenshots/` subfolder next to it).
+2. Use **sanitized** details only (see `SANITIZATION.md`); grey out account names, MAC addresses and machine IDs in screenshots.
 3. Add one line to `CHANGELOG.md` and one row to `docs/case-log.md`.
 4. Commit: `troubleshooting: add queue-stuck case (deferred, DNS timeout)`.
 
 ## Status
 
-- [ ] 01-prerequisites
+- [x] 01-prerequisites: [Ubuntu](01-prerequisites/ubuntu/README.md) and [RHEL](01-prerequisites/rhel/README.md), 14 of 16 each (external port check after platform install)
 - [ ] 02-deployment: Zimbra
 - [ ] 02-deployment: Carbonio
 - [ ] 02-deployment: Stalwart

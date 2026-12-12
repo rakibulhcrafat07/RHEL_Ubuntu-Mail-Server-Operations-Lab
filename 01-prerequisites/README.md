@@ -12,6 +12,27 @@ The checklist is split by OS, because the commands differ (firewall, MAC, time s
 
 Both checklists cover the same 16 items, in the same order, so results can be compared side by side.
 
+## Results side by side
+
+| # | Item | Ubuntu (mail02) | RHEL (mail01) |
+|---|---|---|---|
+| 1 | OS supported | ✅ 22.04.5 | ✅ 9.9 |
+| 2 | FQDN | ✅ `mail02.lab.example.com` | ✅ `mail01.lab.example.com` |
+| 3 | `/etc/hosts` | ✅ | ✅ |
+| 4 | A record | ✅ `192.168.1.159` | ✅ `192.168.1.126` |
+| 5 | MX record | ✅ priority 10 | ✅ priority 10 |
+| 6 | PTR record | ✅ | ✅ |
+| 7 | Time sync | ✅ | ✅ |
+| 8 | Resolver | ✅ dnsmasq | ✅ dnsmasq |
+| 9 | Ports from outside | ⏳ after install | ⏳ after install |
+| 10 | Outbound 25 | ✅ open | ✅ open |
+| 11 | Firewall | ✅ ufw | ✅ firewalld |
+| 12 | MAC security | ✅ AppArmor enforce | ✅ SELinux Enforcing |
+| 13 | Separate mail volume | ⚠️ no (lab) | ⚠️ no (lab) |
+| 14 | RAM / CPU | ✅ 8 GB / 4 | ✅ 8 GB / 4 |
+| 15 | Backup target | ✅ `/backup` | ✅ `/backup` |
+| 16 | Locale | ✅ `en_US.UTF-8` | ✅ `en_US.UTF-8` |
+
 ## What differs between the two
 
 | Item | Ubuntu | RHEL |
@@ -22,6 +43,9 @@ Both checklists cover the same 16 items, in the same order, so results can be co
 | Firewall | `ufw` | `firewalld` (`firewall-cmd`) |
 | Mandatory access control | AppArmor (`aa-status`) | SELinux (`getenforce`) |
 | `/etc/hosts` gotcha | Installer adds `127.0.1.1 <hostname>`; remove it | No such line by default |
+| Registration | Not needed | Required before `dnf` works |
+| Default disk layout | `/` gets half the disk (extend with `lvextend`) | Separate `/home`; XFS cannot shrink |
+| Port 53 for dnsmasq | Clash with systemd-resolved: use `bind-interfaces` | Free |
 | Local DNS stub | `systemd-resolved` on `127.0.0.53` | None by default |
 
 ## Ports reference
@@ -38,4 +62,6 @@ Both checklists cover the same 16 items, in the same order, so results can be co
 > Confirm which of these the chosen platform enables by default.
 
 ## Lessons learned
-> **Fill in** after each deployment.
+- Check `/etc/hosts` right after setting the host name; both OSes needed a fix (Ubuntu `127.0.1.1`, RHEL installer typo).
+- When ping by name fails, ping by IP first: if the IP works, the problem is DNS.
+- Take a snapshot **after** the last prerequisite step, not before (Ubuntu's `01-base-clean` misses dnsmasq).
