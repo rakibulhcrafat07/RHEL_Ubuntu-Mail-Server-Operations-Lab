@@ -101,7 +101,7 @@ Outbound port 25 to a Gmail MX: open.
 | 6 | PTR record | ✅ lab DNS (dnsmasq) |
 | 7 | Time sync | ✅ Asia/Dhaka, NTP synced |
 | 8 | Resolver | ✅ `127.0.0.1` (dnsmasq) |
-| 9 | Ports reachable from outside | ⏳ Deferred: check from Kali with `scripts/mail-diag.sh` after the platform is installed |
+| 9 | Ports reachable from outside | ⏳ Deferred: check from Kali with `../../scripts/mail-diag.sh` after the platform is installed |
 | 10 | Outbound port 25 | ✅ open |
 | 11 | Firewall | ✅ ufw active |
 | 12 | AppArmor mode | ✅ loaded, 38 profiles enforce |
@@ -116,7 +116,7 @@ Outbound port 25 to a Gmail MX: open.
 |---|---|
 | `dig -x` without `@127.0.0.1` also returns `mail02.` | systemd-resolved stub answers from `/etc/hosts` too. Querying dnsmasq directly gives only the FQDN. |
 | dnsmasq listens on port 53 | Zimbra and Carbonio can run their own DNS cache on port 53. Decide before install which one keeps the port. |
-| `/backup` is on the same virtual disk | Fine for practice. A real backup must be on another disk or host (see `07-backup-restore/`). |
+| `/backup` is on the same virtual disk | Fine for practice. A real backup must be on another disk or host (see `../../07-backup-restore/`). |
 
 ## Snapshot
 - VirtualBox snapshot `01-base-clean` taken after the base setup.
