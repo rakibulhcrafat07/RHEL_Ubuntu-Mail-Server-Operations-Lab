@@ -4,3 +4,4 @@
 - Initial repository structure
 - prerequisites: split checklist into ubuntu/ and rhel/; add mail02 (Ubuntu 22.04) lab record
 - prerequisites/ubuntu: results, steps and 16 screenshots now in ubuntu/README.md (14 of 16 ticked)
+- prerequisites/rhel: mail01 (RHEL 9.9) results, steps and 18 screenshots (14 of 16 ticked)

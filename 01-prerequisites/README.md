@@ -8,7 +8,7 @@ The checklist is split by OS, because the commands differ (firewall, MAC, time s
 | OS | Checklist | Status |
 |---|---|---|
 | Ubuntu | [`ubuntu/README.md`](ubuntu/README.md) | mail02, Ubuntu 22.04.5: 14 of 16 done |
-| RHEL | [`rhel/README.md`](rhel/README.md) | Not built yet |
+| RHEL | [`rhel/README.md`](rhel/README.md) | mail01, RHEL 9.9: 14 of 16 done |
 
 Both checklists cover the same 16 items, in the same order, so results can be compared side by side.
 
