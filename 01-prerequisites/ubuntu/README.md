@@ -10,22 +10,22 @@ All screenshots are in [`screenshots/`](screenshots/).
 
 | # | Item | Command | Result on mail02 | Evidence | Done |
 |---|---|---|---|---|---|
-| 1 | OS supported | `cat /etc/os-release` | Ubuntu 22.04.5 (supported by Zimbra, Carbonio, Stalwart) | [05](screenshots/05-first-login-console.png) | [x] |
-| 2 | Hostname is FQDN | `hostname -f` | `mail02.lab.example.com` | [07](screenshots/07-hostname-timezone-route.png), [08](screenshots/08-login-after-reboot.png) | [x] |
-| 3 | `/etc/hosts` entry | `getent hosts $(hostname -f)` | `192.168.1.159  mail02.lab.example.com  mail02` | [08](screenshots/08-login-after-reboot.png) | [x] |
-| 4 | A record | `dig +short A <fqdn>` | lab DNS (dnsmasq) | [12](screenshots/12-resolver-mx-ping.png) | [x] |
-| 5 | MX record | `dig +short MX <domain>` | lab DNS, priority 10 | [12](screenshots/12-resolver-mx-ping.png) | [x] |
-| 6 | PTR record | `dig +short -x <IP> @127.0.0.1` | lab DNS | [15](screenshots/15-ptr-check-dnsmasq.png) | [x] |
-| 7 | Time sync | `timedatectl` | Asia/Dhaka, NTP synced | [07](screenshots/07-hostname-timezone-route.png) | [x] |
-| 8 | Resolver | `dig <name> @127.0.0.1` | `127.0.0.1` (dnsmasq) | [12](screenshots/12-resolver-mx-ping.png) | [x] |
-| 9 | Ports reachable from outside | `../../scripts/mail-diag.sh <domain>` (from another host) | ⏳ After platform install, from Kali | | [ ] |
-| 10 | Outbound port 25 | `timeout 5 bash -c 'echo > /dev/tcp/<remote-mx>/25'` | open | [09](screenshots/09-port25-check.png) | [x] |
-| 11 | Firewall | `sudo ufw status numbered` | ufw active, mail ports allowed | [10](screenshots/10-ufw-rules.png) | [x] |
-| 12 | AppArmor mode | `sudo aa-status` | loaded, 38 profiles enforce | [13](screenshots/13-ptr-apparmor-locale.png) | [x] |
-| 13 | Separate mail-store volume | `lsblk`, `df -h` | ⚠️ No. Lab decision: single `/` (~77 GB) | [04](screenshots/04-install-storage-summary.png), [08](screenshots/08-login-after-reboot.png) | [ ] |
-| 14 | RAM / CPU | `free -h`, `nproc` | 8 GB / 4 vCPU | [01](screenshots/01-vm-hardware.png) | [x] |
-| 15 | Backup target | `ls -ld /backup` | `/backup` (same disk; lab only) | [14](screenshots/14-no-hosts-backup.png) | [x] |
-| 16 | Locale | `locale \| grep LANG` | `en_US.UTF-8` | [13](screenshots/13-ptr-apparmor-locale.png) | [x] |
+| 1 | OS supported | `cat /etc/os-release` | Ubuntu 22.04.5 (supported by Zimbra, Carbonio, Stalwart) | [05](screenshots/05-first-login-console.png) | ✅ |
+| 2 | Hostname is FQDN | `hostname -f` | `mail02.lab.example.com` | [07](screenshots/07-hostname-timezone-route.png), [08](screenshots/08-login-after-reboot.png) | ✅ |
+| 3 | `/etc/hosts` entry | `getent hosts $(hostname -f)` | `192.168.1.159  mail02.lab.example.com  mail02` | [08](screenshots/08-login-after-reboot.png) | ✅ |
+| 4 | A record | `dig +short A <fqdn>` | lab DNS (dnsmasq) | [12](screenshots/12-resolver-mx-ping.png) | ✅ |
+| 5 | MX record | `dig +short MX <domain>` | lab DNS, priority 10 | [12](screenshots/12-resolver-mx-ping.png) | ✅ |
+| 6 | PTR record | `dig +short -x <IP> @127.0.0.1` | lab DNS | [15](screenshots/15-ptr-check-dnsmasq.png) | ✅ |
+| 7 | Time sync | `timedatectl` | Asia/Dhaka, NTP synced | [07](screenshots/07-hostname-timezone-route.png) | ✅ |
+| 8 | Resolver | `dig <name> @127.0.0.1` | `127.0.0.1` (dnsmasq) | [12](screenshots/12-resolver-mx-ping.png) | ✅ |
+| 9 | Ports reachable from outside | `../../scripts/mail-diag.sh <domain>` (from another host) | ⏳ After platform install, from Kali | | ⏳ |
+| 10 | Outbound port 25 | `timeout 5 bash -c 'echo > /dev/tcp/<remote-mx>/25'` | open | [09](screenshots/09-port25-check.png) | ✅ |
+| 11 | Firewall | `sudo ufw status numbered` | ufw active, mail ports allowed | [10](screenshots/10-ufw-rules.png) | ✅ |
+| 12 | AppArmor mode | `sudo aa-status` | loaded, 38 profiles enforce | [13](screenshots/13-ptr-apparmor-locale.png) | ✅ |
+| 13 | Separate mail-store volume | `lsblk`, `df -h` | ⚠️ No. Lab decision: single `/` (~77 GB) | [04](screenshots/04-install-storage-summary.png), [08](screenshots/08-login-after-reboot.png) | ⚠️ |
+| 14 | RAM / CPU | `free -h`, `nproc` | 8 GB / 4 vCPU | [01](screenshots/01-vm-hardware.png) | ✅ |
+| 15 | Backup target | `ls -ld /backup` | `/backup` (same disk; lab only) | [14](screenshots/14-no-hosts-backup.png) | ✅ |
+| 16 | Locale | `locale \| grep LANG` | `en_US.UTF-8` | [13](screenshots/13-ptr-apparmor-locale.png) | ✅ |
 
 ## Environment
 
