@@ -41,7 +41,28 @@ All screenshots are in [`screenshots/`](screenshots/).
 | Admin user | `rafat` (sudo) |
 | DNS | No public domain. `dnsmasq` on the VM is the lab DNS for `lab.example.com` |
 
+## The big picture: how one email travels (simple example)
+
+Before the details, here is the whole journey in one everyday story. Every step in this file prepares one piece of it.
+
+Imagine `user1@lab.example.com` sends a mail to `friend@gmail.com`:
+
+| # | What happens | Everyday example | Prepared in |
+|---|---|---|---|
+| 1 | The mail program connects to **our server** on port 587 and logs in. | You walk to the post office counter and show your ID. | Step 6 (ports, firewall) |
+| 2 | Our server asks **DNS**: "Where does gmail.com take its mail?" DNS answers with Gmail's **MX** record. | You look up the company's mailroom address in a phone book. | Step 7 (DNS, MX) |
+| 3 | Our server opens a connection to Gmail on **port 25** and says "Hello, I am `mail02.lab.example.com`". | The postman drives to the other company's gate and introduces himself by full name. | Step 4 (FQDN), Step 6 (outbound 25) |
+| 4 | Gmail checks the **PTR** record of our IP: does this IP really belong to `mail02.lab.example.com`? | The guard at the gate checks the caller ID: does the name match the number? | Step 8 (PTR) |
+| 5 | Gmail checks the time on our signatures and certificates. | A cheque with a wrong date is refused. | Step 4 (NTP time sync) |
+| 6 | Gmail accepts the mail. | The parcel is delivered. | |
+
+If any one piece is missing, the mail is late, lands in spam, or is refused. That is why we check all of them **before** installing the mail software.
+
 ## Step 1: Create the VM
+
+> **In simple words (example):** A **VM** (virtual machine) is a computer inside your computer. Think of your PC as a big house and the VM as one rented room: it gets its own share of RAM, CPU and disk, and whatever breaks inside the room does not break the house.
+> 
+> **Bridged** network means the room gets its **own door to the street**: the home router sees the VM as a separate device with its own IP, like a new phone joining your Wi-Fi. (The other choice, NAT, is like sharing the house's door: outsiders cannot reach the room directly.)
 
 VirtualBox → New: 8192 MB RAM, 4 CPUs, 80 GB disk. Network adapter set to **Bridged** so the VM gets its own LAN address and Kali/Windows can reach it.
 
@@ -51,6 +72,8 @@ VirtualBox → New: 8192 MB RAM, 4 CPUs, 80 GB disk. Network adapter set to **Br
 
 ## Step 2: Install Ubuntu (storage)
 
+> **In simple words (example):** **LVM** is like a cupboard with **movable shelves**. Without LVM, shelf sizes are fixed forever. With LVM, you can later move a shelf and give one section more space without emptying the cupboard. That is exactly what we did in Step 5.4: `/` grew from 39 GB to 78 GB without reinstalling.
+
 Guided storage: use entire 80 GB disk, **set up as LVM group**, no LUKS. The installer only gives `/` about 39 GB and leaves ~39 GB free in the VG, so `/` was extended after install.
 
 ![Guided storage with LVM](screenshots/03-install-guided-storage-lvm.png)
@@ -58,6 +81,13 @@ Guided storage: use entire 80 GB disk, **set up as LVM group**, no LUKS. The ins
 ![Storage summary: / 38.996G, 39G free in ubuntu-vg](screenshots/04-install-storage-summary.png)
 
 ## Step 3: First login (console and SSH)
+
+> **In simple words (example):** - **Console** = sitting **at the computer** with its own keyboard and screen.
+> - **SSH** = controlling the computer **from another room by phone**, on a secure (encrypted) line. You type on your Windows PC; the commands run on the VM.
+> 
+> Real servers are in data centers far away, so admins almost always use SSH. The console is the spare key for when the network is broken.
+> 
+> The first time you connect, SSH shows a **fingerprint** and asks `yes/no`. That is like saving a new contact's number: next time SSH checks it is the same server, and warns you if someone pretends to be it.
 
 ### What happened
 After the install finished and the VM rebooted, we logged in two ways:
@@ -99,6 +129,12 @@ ssh rafat@192.168.1.159
 ---
 
 ## Step 4: Hostname, time zone, cleanup
+
+> **In simple words (example):** - **Hostname** = a person's first name: `mail02`.
+> - **Domain** = the family name / address: `lab.example.com`.
+> - **FQDN** = full name + address: `mail02.lab.example.com`. A postman needs the full address, not just "Rahim".
+> - **`/etc/hosts`** = a small note stuck on your own fridge: "my name = this address". The computer reads it before asking anyone else.
+> - **NTP** = setting your watch by the official time on TV every day. If the mail server's watch is 10 minutes wrong, other servers think its letters are **forged or expired**, like a ticket with a wrong date.
 
 ### Basic terms
 
@@ -148,6 +184,12 @@ ip route                                               # show the routing table 
 ---
 
 ## Step 5: Fix /etc/hosts, static IP, extend `/`, upgrade, reboot
+
+> **In simple words (example):** - **DHCP** = staying in a hotel: you get **any free room number** each time.
+> - **Static IP** = owning a house: the address **never changes**. A mail server must own a house, because everyone (DNS, clients, other servers) must always find it at the same address.
+> - **Gateway** = the main gate of your area. To go anywhere outside, you pass through it. Here the gate is the home router `192.168.1.1`.
+> - **DNS servers in netplan** = the phone book the server uses to look up names.
+> - **`ping` by IP vs by name** = calling a number directly vs looking it up in the phone book first. If the direct call works but the name does not, the **phone book** is the problem, not the phone line (Step 5.3).
 
 ### Basic terms
 
@@ -331,6 +373,11 @@ sudo reboot
 
 ## Step 6: Outbound port 25 and firewall
 
+> **In simple words (example):** - **IP address** = the building's address. **Port** = the **room number** inside the building. Port 25 is the mail room, 443 is the web reception, 22 is the admin office (SSH).
+> - **Firewall** = the **security guard** at the building entrance with a list: "Visitors for rooms 22, 25, 465, 587, 110, 143, 993, 995, 80, 443 may enter. Everyone else, go away."
+> - **Outbound port 25 blocked** = the area's post office refuses to carry your letters to other cities. Many ISPs do this to stop spam. You could still **receive** letters, but never **send** them. Our test showed it is **open**.
+> - **Allow SSH first** = before the guard starts work, tell him to let **you** in, or you lock yourself out of your own building.
+
 ### Basic terms
 
 | Term | What it means | Why it matters for a mail server |
@@ -400,6 +447,15 @@ sudo ufw status numbered            # list the rules with numbers
 ---
 
 ## Step 7: Lab DNS with dnsmasq (A, MX)
+
+> **In simple words (example):** **DNS** is the **phone book** of the internet: you know a name, it gives you the number.
+> 
+> - **A record** = "Rahim's house → House 159, Road 1". (`mail02.lab.example.com → 192.168.1.159`)
+> - **MX record** = a company's notice: "**Send all our letters to the mailroom on floor 2**". (`mail for lab.example.com → mail02.lab.example.com`). Without it, a postman has a letter for `user@lab.example.com` and no idea where to take it.
+> - **MX priority** = "first try mailroom A (10); if closed, try mailroom B (20)". Lower number = tried first.
+> - **Forwarder (1.1.1.1, 8.8.8.8)** = our small local phone book only knows our own lab. For any other name, it **calls the big national directory**.
+> - **dnsmasq** = we printed our **own small phone book** for the lab, because we do not own a real domain yet.
+> - **Port 53 clash** = two shopkeepers trying to sit at the same counter. `systemd-resolved` was already sitting at counter `127.0.0.53`; `bind-interfaces` told dnsmasq to take **its own** counters (`127.0.0.1` and `192.168.1.159`).
 
 ### Why we need this
 We have **no real domain** yet. But mail software checks DNS during install and when delivering mail. So we run a small DNS server **on the VM itself** that answers for `lab.example.com`.
@@ -501,6 +557,10 @@ ping -c 2 google.com
 
 ## Step 8: PTR, AppArmor, locale
 
+> **In simple words (example):** - **PTR record** = **caller ID**. A record answers "what is Rahim's number?"; PTR answers the reverse: "this number is calling, **whose number is it?**". When our server delivers mail, Gmail looks at our IP and checks the caller ID. If the name does not match, it is like an unknown number claiming to be your bank: **rejected or sent to spam**.
+> - **AppArmor** = each employee gets a **key card** that opens only the rooms they need. Even if a program is hacked, it cannot walk into other rooms. *Enforce mode* = the doors really stay locked (not just logged).
+> - **Locale `en_US.UTF-8`** = agreeing on **one language and one alphabet** in the office, so every form is filled the same way. Zimbra and Carbonio expect this exact setting.
+
 ### Basic terms
 
 | Term | What it means | Why it matters for a mail server |
@@ -539,6 +599,10 @@ locale | grep LANG
 ---
 
 ## Step 9: `no-hosts` and backup folder
+
+> **In simple words (example):** - **`no-hosts`** = telling our phone book operator: "answer only from the **official phone book**, not from the sticky notes on the fridge". Cleaner and predictable answers.
+> - **`/backup` with `chmod 700`** = a **locker that only the manager (root) can open**. Backups contain everyone's mail, so nobody else may look inside.
+> - **Backup on the same disk** = keeping the spare house key **inside the same house**. Fine for practice, useless if the house burns down. Real backups go to another disk or another machine.
 
 ### Basic terms
 
@@ -583,6 +647,10 @@ Real output: only `mail02.lab.example.com.` → the PTR record is exactly right.
 ---
 
 ## Step 10: Snapshot
+
+> **In simple words (example):** A **snapshot** is a **save point in a video game**. Before a hard level (installing Zimbra), you save. If you die (the install breaks), you load the save and try again in seconds, instead of starting the whole game (reinstalling Ubuntu) from zero.
+> 
+> **Current State (changed)** = you kept playing after the save. Anything done after the save point is **not** in it.
 
 ### Basic terms
 
