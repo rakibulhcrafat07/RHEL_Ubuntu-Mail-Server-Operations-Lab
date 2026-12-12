@@ -4,6 +4,7 @@
 
 | Dimension | Zimbra | Carbonio | Stalwart |
 |---|---|---|---|
+| Tested on (RHEL / Ubuntu) | | | |
 | Version tested | | | |
 | Supported OS | | | |
 | Install method | | | |

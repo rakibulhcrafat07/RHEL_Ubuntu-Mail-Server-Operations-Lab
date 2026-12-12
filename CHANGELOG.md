@@ -6,3 +6,4 @@
 - prerequisites/ubuntu: results, steps and 16 screenshots now in ubuntu/README.md (14 of 16 ticked)
 - prerequisites/rhel: mail01 (RHEL 9.9) results, steps and 18 screenshots (14 of 16 ticked)
 - README: lab servers table and status; docs: real lab topology, case log (5 cases), references; prerequisites: side-by-side results and lessons learned
+- deployment: split into rhel/ and ubuntu/, one README per platform (Zimbra, Carbonio, Stalwart)

@@ -18,7 +18,7 @@ Every document follows one rule: **Objective → Steps → Verification → Trou
 | Folder | Content |
 |---|---|
 | `01-prerequisites/` | Pre-deployment checklist, split into [`ubuntu/`](01-prerequisites/ubuntu/README.md) and [`rhel/`](01-prerequisites/rhel/README.md) |
-| `02-deployment/` | Per-platform deployment records + comparison |
+| `02-deployment/` | Platform installs, split into [`rhel/`](02-deployment/rhel/README.md) and [`ubuntu/`](02-deployment/ubuntu/README.md), each with Zimbra, Carbonio, Stalwart |
 | `03-dns-and-deliverability/` | MX, SPF, DKIM, DMARC, PTR with verification |
 | `04-tls-certificates/` | Certificate issue, deploy, renew, expiry monitoring |
 | `05-onboarding/` | New domain, new user, client setup, migration, offboarding |
@@ -49,9 +49,9 @@ DKIM_SELECTOR=<selector> ./scripts/mail-diag.sh example.com mail.example.com
 ## Status
 
 - [x] 01-prerequisites: [Ubuntu](01-prerequisites/ubuntu/README.md) and [RHEL](01-prerequisites/rhel/README.md), 14 of 16 each (external port check after platform install)
-- [ ] 02-deployment: Zimbra
-- [ ] 02-deployment: Carbonio
-- [ ] 02-deployment: Stalwart
+- [ ] 02-deployment: Zimbra (RHEL / Ubuntu)
+- [ ] 02-deployment: Carbonio (RHEL / Ubuntu)
+- [ ] 02-deployment: Stalwart (RHEL / Ubuntu)
 - [ ] 03-dns-and-deliverability
 - [ ] 04-tls-certificates
 - [ ] 05-onboarding
