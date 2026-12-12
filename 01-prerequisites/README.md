@@ -64,4 +64,4 @@ Both checklists cover the same 16 items, in the same order, so results can be co
 ## Lessons learned
 - Check `/etc/hosts` right after setting the host name; both OSes needed a fix (Ubuntu `127.0.1.1`, RHEL installer typo).
 - When ping by name fails, ping by IP first: if the IP works, the problem is DNS.
-- Take a snapshot **after** the last prerequisite step, not before (Ubuntu's `01-base-clean` misses dnsmasq).
+- Take a snapshot **after** the last prerequisite step. Ubuntu's `01-base-clean` was taken before dnsmasq, so a restore needs Steps 7 to 9 again.

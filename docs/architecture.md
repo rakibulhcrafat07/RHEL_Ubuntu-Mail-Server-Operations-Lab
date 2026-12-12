@@ -28,6 +28,6 @@ flowchart LR
 | Lab DNS | dnsmasq (A, MX, PTR) | dnsmasq (A, MX, PTR) |
 | Mail store | On `/` (48 GB xfs, 46 GB free) | On `/` (77 GB ext4, 66 GB free) |
 | Backup target | `/backup` (same disk, lab only) | `/backup` (same disk, lab only) |
-| Snapshot | `01-prereq-done` | `01-base-clean` (before dnsmasq) |
+| Snapshot | `01-prereq-done` | `01-base-clean` (restore point; redo dnsmasq steps after restore) |
 
 Details: [`01-prerequisites/rhel/`](../01-prerequisites/rhel/README.md), [`01-prerequisites/ubuntu/`](../01-prerequisites/ubuntu/README.md).
