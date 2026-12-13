@@ -719,7 +719,7 @@ nc -vz $U 25
 
 **Result for checklist item 9: done for prerequisites.** From outside (Kali), the server is reachable and the firewall lets traffic through to the right ports.
 
-**The other half (not tested yet, moved to `02-deployment/`):** after a platform is installed, from Kali:
+**The other half (moved to `02-deployment/`):** after a platform is installed, from Kali:
 
 | Check | Command | Expected |
 |---|---|---|
@@ -727,7 +727,7 @@ nc -vz $U 25
 | SMTP greeting (banner) | `nc 192.168.1.159 25` | a line starting with `220 ... ESMTP` |
 | Full health check | `./scripts/mail-diag.sh lab.example.com <fqdn>` | ports open, TLS certificates shown |
 
-This is tracked in the post-install checklist of each platform under [`02-deployment/ubuntu/`](../../02-deployment/ubuntu/README.md).
+**Done ✅ (2026-12-14, after Carbonio install):** from Kali all mail ports (25, 465, 587, 143, 993, 110, 995, 443, 6071) are `open`, port 80 is refused (HTTPS only, expected), and the banner is `220 mail02.lab.example.com ESMTP Postfix`. Details and screenshot: [Carbonio Step 13](../../02-deployment/ubuntu/carbonio/README.md#step-13-external-port-check-from-kali).
 
 ---
 

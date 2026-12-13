@@ -7,7 +7,7 @@ Install mail platforms in the lab and record every real step: commands, output, 
 
 | Platform | OS / VM | Status | Record |
 |---|---|---|---|
-| **Carbonio CE 26.9.3** | Ubuntu 22.04 / `mail02-ubuntu` (16 GB RAM) | ✅ working, ⚠️ chat/video open issue | [`ubuntu/carbonio/`](ubuntu/carbonio/README.md) |
+| **Carbonio CE 26.9.3** | Ubuntu 22.04 / `mail02-ubuntu` (16 GB RAM) | ✅ working, mail fully tested, ⚠️ chat/video open issue | [`ubuntu/carbonio/`](ubuntu/carbonio/README.md) |
 | **Stalwart** | Ubuntu 22.04 / `mail03-stalwart` (clone of mail02, `.160`) | ⏳ planned | [`ubuntu/stalwart/`](ubuntu/stalwart/README.md) |
 | Zimbra | | Dropped for now | |
 | (none) | RHEL 9.9 / `mail01-rhel9` | Kept for RHCSA practice | [`rhel/`](rhel/README.md) |

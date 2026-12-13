@@ -2,7 +2,7 @@
 
 | Platform | VM | FQDN / IP | Record | Status |
 |---|---|---|---|---|
-| Carbonio CE 26.9.3 | `mail02-ubuntu` | `mail02.lab.example.com` / `192.168.1.159` | [`carbonio/`](carbonio/README.md) | ✅ working, ⚠️ chat/video open issue |
+| Carbonio CE 26.9.3 | `mail02-ubuntu` | `mail02.lab.example.com` / `192.168.1.159` | [`carbonio/`](carbonio/README.md) | ✅ working, mail fully tested, ⚠️ chat/video open issue |
 | Stalwart | `mail03-stalwart` (full clone of mail02) | `mail03.lab.example.com` / `192.168.1.160` (planned) | [`stalwart/`](stalwart/README.md) | ⏳ planned |
 
 Prerequisites: [`01-prerequisites/ubuntu/`](../../01-prerequisites/ubuntu/README.md).

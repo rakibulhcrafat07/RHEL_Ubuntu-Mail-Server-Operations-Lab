@@ -49,7 +49,7 @@ DKIM_SELECTOR=<selector> ./scripts/mail-diag.sh example.com mail.example.com
 ## Status
 
 - [x] 01-prerequisites: [Ubuntu](01-prerequisites/ubuntu/README.md) and [RHEL](01-prerequisites/rhel/README.md), complete (item 13 separate mail volume skipped by choice)
-- [x] 02-deployment: [Carbonio CE on Ubuntu](02-deployment/ubuntu/carbonio/README.md) (chat/video open issue)
+- [x] 02-deployment: [Carbonio CE on Ubuntu](02-deployment/ubuntu/carbonio/README.md) (mail fully tested; chat/video open issue)
 - [ ] 02-deployment: Stalwart on Ubuntu (mail03, planned)
 - [ ] 03-dns-and-deliverability
 - [ ] 04-tls-certificates

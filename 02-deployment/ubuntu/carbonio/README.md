@@ -3,16 +3,17 @@
 Server: `mail02.lab.example.com` (`192.168.1.159`), Ubuntu 22.04.5 LTS, VirtualBox lab.
 Installed: **2026-12-14** (Asia/Dhaka). Carbonio CE version: **26.9.3**.
 
-**Status: working, with one open issue.**
+**Status: working. Mail is fully tested. One open issue: chat/video.**
 
 | Part | Status |
 |---|---|
 | Install finished, all 13 core services `Running` | ✅ |
 | Admin panel (port 6071) login | ✅ |
 | Webmail login, user1 → user2 test mail delivered | ✅ |
-| Workstream Collaboration (chat) and Video Server | ⚠️ stuck in `activating` (RabbitMQ `ACCESS_REFUSED`) |
-| Domain settings (HTTPS, time zone, default COS) | ⏳ not confirmed yet |
-| External port check from Kali | ⏳ |
+| Domain settings (HTTPS, port 443, Dhaka time zone, default COS) | ✅ (Step 12) |
+| External port check from Kali | ✅ (Step 13) |
+| Mail client (Thunderbird on Windows): IMAP 993 + SMTP 587 | ✅ (Step 14) |
+| Workstream Collaboration (chat) and Video Server | ⚠️ open: stuck in `activating` (RabbitMQ `ACCESS_REFUSED`), see Step 6 |
 
 This file has two parts:
 1. **[Part A: Theory](#part-a-theory)**: the basic ideas behind a mail server, in plain words, with simple examples.
@@ -375,7 +376,9 @@ carbonio-message-broker-consul-check: Retry 1/3: Carbonio message broker not rea
 2. Re-ran the pending setups with the Consul (service-discover) token loaded (token length 36, as expected).
 3. Result: the policy was written to Consul, but the service **timed out again**.
 
-**Status: open.** Mail itself (send, receive, webmail, admin) does not need chat or video. Next ideas: check the broker log in `/var/log/carbonio/`, check that the RabbitMQ user for ws-collaboration exists, then re-run the setup.
+**Status: open, fix in progress.** Mail itself (send, receive, webmail, admin, IMAP/SMTP clients) does not need chat or video.
+
+Next ideas: check the broker log in `/var/log/carbonio/`, check that the RabbitMQ user for ws-collaboration exists, then re-run the setup.
 
 ## Step 7: Set the admin password
 
@@ -464,24 +467,137 @@ sudo su - zextras -c "carbonio prov ca user2@lab.example.com '<password>' displa
 
    ![Test mail delivered](screenshots/11-test-mail-delivered.png)
 
+## Step 12: Domain best-practice settings
+
+Admin panel → **Domains** → `lab.example.com` → **Details** → **General Settings**.
+
+| Setting | Value set | Why |
+|---|---|---|
+| Public Service Protocol | `https (secure)` | Links that Carbonio makes (in mails, shares) use HTTPS, not plain HTTP. |
+| Public Service Host Name | `mail02.lab.example.com` | The name users type to reach the server. |
+| Public Service Port | `443` | The normal HTTPS port. |
+| Time Zone | `GMT +06:00 Dhaka` | Mail times show in local time. |
+| Default Class of Service | `default` | The **COS** is a set of rules for users (mailbox size, features). New users get this one. |
+
+After **Save**: "The change has been saved successfully". ✅
+
+![Domain general settings](screenshots/12-domain-general-settings.png)
+
+Check the same values from the command line (`gd` = **g**et **d**omain):
+
+```bash
+sudo su - zextras -c "carbonio prov gd lab.example.com zimbraPublicServiceProtocol zimbraPublicServiceHostname zimbraPublicServicePort zimbraPrefTimeZoneId zimbraDomainDefaultCOSId"
+```
+
+Real output:
+
+```text
+# name lab.example.com
+zimbraPrefTimeZoneId: Asia/Dhaka
+zimbraPublicServiceHostname: mail02.lab.example.com
+zimbraPublicServicePort: 443
+zimbraPublicServiceProtocol: https
+```
+
+![Domain settings from CLI](screenshots/13-domain-settings-cli.png)
+
+`zimbraDomainDefaultCOSId` is not printed because it is empty. Empty means: use the built-in COS called `default`. That is what we want.
+
+## Step 13: External port check from Kali
+
+This is the second half of prerequisites item 9: now that mail software runs, check from **another machine** (Kali, `192.168.1.198`) that every mail port really answers.
+
+```bash
+sudo nmcli con up "Auto Ethernet"      # bring Kali's network up (DHCP)
+U=192.168.1.159
+for p in 25 465 587 143 993 110 995 80 443 6071; do nc -vz -w3 $U $p; done
+timeout 5 nc $U 25                     # read the SMTP greeting (banner)
+```
+
+`nc -vz` = try to connect, do not send data, show the result. `-w3` = wait at most 3 seconds.
+
+Real result:
+
+| Port | What it is | Result |
+|---|---|---|
+| 25 | SMTP (server to server) | open ✅ |
+| 465 | SMTP submission, implicit TLS | open ✅ |
+| 587 | SMTP submission, STARTTLS | open ✅ |
+| 143 | IMAP | open ✅ |
+| 993 | IMAP over TLS | open ✅ |
+| 110 | POP3 | open ✅ |
+| 995 | POP3 over TLS | open ✅ |
+| 80 | HTTP | `Connection refused` (expected: the web proxy is set to HTTPS only) |
+| 443 | HTTPS (webmail) | open ✅ |
+| 6071 | Admin panel | open ✅ |
+
+SMTP banner:
+
+```text
+220 mail02.lab.example.com ESMTP Postfix
+```
+
+`220` = "ready". The server says its own full name, which is correct.
+
+The lines `inverse host lookup failed: Unknown host` are harmless: Kali's DNS has no PTR (reverse) record for `192.168.1.159`. Only the lab DNS on mail02 has it.
+
+![Kali port check](screenshots/14-kali-port-check.png)
+
+## Step 14: Mail client test (Thunderbird on Windows)
+
+Goal: prove that a normal mail program (not webmail) can read mail with **IMAP** and send mail with **SMTP**.
+
+Settings used:
+
+| Setting | Value |
+|---|---|
+| Incoming (IMAP) server | `192.168.1.159`, port **993**, **SSL/TLS** |
+| Outgoing (SMTP) server | `192.168.1.159`, port **587**, **STARTTLS** |
+| Username | `user1@lab.example.com` (full address, same for both) |
+| Authentication | Normal password |
+
+The IP is used because Windows does not use the lab DNS, so it cannot find `mail02.lab.example.com` by name.
+
+What happened (real):
+
+1. Thunderbird's new account screen showed **"failed to find the settings ... Can't find a server"**. The reason is the **self-signed certificate**: the server's certificate is not signed by a trusted company, so the auto check fails. The account was still created (one duplicate account was made by trying again; it can be removed).
+
+   ![IMAP settings](screenshots/15-thunderbird-imap-settings.png)
+   ![IMAP 993 SSL/TLS](screenshots/16-thunderbird-imap-993.png)
+   ![SMTP 587 STARTTLS](screenshots/17-thunderbird-smtp-587.png)
+
+2. From Windows, `Test-NetConnection 192.168.1.159 -Port 993` returned `True`, so the network path was fine.
+3. In **Account Settings → Server Settings**, "Test connection to server" asked to trust the certificate for port 993 → accepted → **"Certificate exception added."** Then Thunderbird asked for the password.
+
+   ![Certificate exception for 993](screenshots/18-thunderbird-cert-exception-993.png)
+
+4. Sent **"Test Mail 2"** from user1 to user2. Thunderbird asked again, this time for port **587** (sending uses a different port, so a separate exception) → **Confirm Security Exception**.
+
+   ![Certificate exception for 587](screenshots/19-thunderbird-cert-exception-587.png)
+
+5. user2's webmail inbox shows **"Test Mail 2" from User One, 4:29 AM**. ✅ Sending by SMTP (587) and reading by IMAP (993) both work.
+
+   ![Test Mail 2 delivered](screenshots/20-test-mail-2-delivered.png)
+
+**In simple words:** the certificate warnings are normal in a lab. A real certificate (Let's Encrypt, in `04-tls-certificates/`) removes them.
+
+**Note about Outlook:** the **new Outlook for Windows** syncs IMAP accounts through Microsoft's cloud, so it cannot reach a server on a private home network like `192.168.1.159`. **Classic Outlook** connects directly and works. That is why Thunderbird was used here.
+
 ## Post-install checklist
 
 - [x] Domain `lab.example.com` exists (made by the installer)
 - [x] Admin password set, admin login works
 - [x] Admin port 6071 open (lab: Anywhere; restrict on real servers)
 - [x] Two users created, internal mail works
-- [ ] Domain best-practice settings: public service protocol `https`, port `443`, time zone Asia/Dhaka, default COS ⏳
-- [ ] Fix Workstream Collaboration / Video Server (`ACCESS_REFUSED`) ⚠️
+- [x] Domain best-practice settings: `https`, port `443`, time zone Asia/Dhaka, default COS (Step 12)
+- [x] External port check from Kali: all mail ports open, SMTP banner OK (Step 13)
+- [x] Mail client test: Thunderbird IMAP 993 + SMTP 587 (Step 14)
+- [ ] Fix Workstream Collaboration / Video Server (`ACCESS_REFUSED`) ⚠️ (Step 6)
 - [ ] AppArmor checked after install, no denials (`journalctl -k | grep -i apparmor`)
 - [ ] TLS certificate installed ([`04-tls-certificates/`](../../../04-tls-certificates/README.md))
 - [ ] DKIM key generated and published ([`03-dns-and-deliverability/`](../../../03-dns-and-deliverability/README.md))
 - [ ] Backup configured ([`07-backup-restore/`](../../../07-backup-restore/README.md))
 - [ ] Monitoring configured ([`08-monitoring-logging/`](../../../08-monitoring-logging/README.md))
-- [ ] External port check from Kali (second half of prerequisites item 9):
-  ```bash
-  nc -vz 192.168.1.159 25 465 587 993 995 443   # expected: every port "open"
-  nc 192.168.1.159 25                           # expected: "220 ... ESMTP" banner, then type QUIT
-  ```
 - [ ] New snapshot after a working install
 
 ## Known issues
@@ -493,6 +609,8 @@ sudo su - zextras -c "carbonio prov ca user2@lab.example.com '<password>' displa
 | 2026-12-14 | `carbonio-message-dispatcher-migration` not found | Old guide; command removed in 26.9.3 | Not needed: script runs `db-bootstrap`, dispatcher setup OK |
 | 2026-12-14 | Admin panel 6071 timed out | No firewall rule for 6071 | `sudo ufw allow 6071/tcp` |
 | 2026-12-14 | Commands lost when pasting many lines | After a `sudo` password prompt (or inside `sudo -i`), the pasted lines were eaten by the prompt | Run `sudo -v` first, or paste one command at a time |
+| 2026-12-14 | Thunderbird "Can't find a server" | Self-signed certificate; auto setup does not trust it | Enter settings by hand, add certificate exceptions for 993 and 587 |
+| 2026-12-14 | New Outlook cannot add the account | New Outlook syncs IMAP through Microsoft's cloud, which cannot reach a private LAN | Use Thunderbird or classic Outlook |
 | 2026-12-14 | Kali could not reach the VMs | Kali used an old static profile | Bridged adapter + DHCP profile "Auto Ethernet" |
 
 ## Lessons learned
@@ -500,4 +618,6 @@ sudo su - zextras -c "carbonio prov ca user2@lab.example.com '<password>' displa
 - Read the install script first. It depends on `hostname -f/-d/-i`, so the prerequisites really matter.
 - Save the two printed passwords at once. They are shown only one time.
 - An install can "fail" in one small part while the main system works. Read the error, check `zmcontrol status`, then decide.
+- A self-signed certificate makes mail clients warn. Accept the exception in a lab; use a real certificate in production.
+- Test ports from **another machine**, not from the server itself. Only that proves the firewall really allows them.
 - When pasting many commands, make sure `sudo` already has your password (`sudo -v`), or paste one by one.

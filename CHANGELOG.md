@@ -9,3 +9,4 @@
 - deployment: split into rhel/ and ubuntu/, one README per platform (Zimbra, Carbonio, Stalwart)
 - prerequisites: item 9 done (Kali reachability); open-port and SMTP banner check moved to 02-deployment post-install
 - deployment: Carbonio CE 26.9.3 on Ubuntu (mail02) documented A to Z with theory and 11 screenshots; Zimbra dropped, RHEL kept for RHCSA, Stalwart planned on mail03
+- deployment/carbonio: domain settings (Step 12), external port check from Kali (Step 13), Thunderbird IMAP/SMTP test (Step 14), 9 new screenshots; prerequisites/ubuntu item 9 second half done
