@@ -7,8 +7,8 @@ The checklist is split by OS, because the commands differ (firewall, MAC, time s
 
 | OS | Checklist | Status |
 |---|---|---|
-| Ubuntu | [`ubuntu/README.md`](ubuntu/README.md) | mail02, Ubuntu 22.04.5: 14 of 16 done |
-| RHEL | [`rhel/README.md`](rhel/README.md) | mail01, RHEL 9.9: 14 of 16 done |
+| Ubuntu | [`ubuntu/README.md`](ubuntu/README.md) | mail02, Ubuntu 22.04.5: complete (15 of 16, item 13 skipped by choice) |
+| RHEL | [`rhel/README.md`](rhel/README.md) | mail01, RHEL 9.9: complete (15 of 16, item 13 skipped by choice) |
 
 Both checklists cover the same 16 items, in the same order, so results can be compared side by side.
 
@@ -24,7 +24,7 @@ Both checklists cover the same 16 items, in the same order, so results can be co
 | 6 | PTR record | ✅ | ✅ |
 | 7 | Time sync | ✅ | ✅ |
 | 8 | Resolver | ✅ dnsmasq | ✅ dnsmasq |
-| 9 | Ports from outside | ⏳ Kali: ping OK, 22 open, 25 refused (no MTA yet) | ⏳ Kali: ping OK, 22 open, 25 refused (no MTA yet) |
+| 9 | Network path from outside (Kali) | ✅ ping OK, 22 open, 25 reachable | ✅ ping OK, 22 open, 25 reachable |
 | 10 | Outbound 25 | ✅ open | ✅ open |
 | 11 | Firewall | ✅ ufw | ✅ firewalld |
 | 12 | MAC security | ✅ AppArmor enforce | ✅ SELinux Enforcing |
@@ -32,6 +32,8 @@ Both checklists cover the same 16 items, in the same order, so results can be co
 | 14 | RAM / CPU | ✅ 8 GB / 4 | ✅ 8 GB / 4 |
 | 15 | Backup target | ✅ `/backup` | ✅ `/backup` |
 | 16 | Locale | ✅ `en_US.UTF-8` | ✅ `en_US.UTF-8` |
+
+Open mail ports and the SMTP banner can only be checked once mail software runs: that check lives in each platform's post-install checklist in `02-deployment/`.
 
 ## What differs between the two
 

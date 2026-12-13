@@ -48,7 +48,7 @@ DKIM_SELECTOR=<selector> ./scripts/mail-diag.sh example.com mail.example.com
 
 ## Status
 
-- [x] 01-prerequisites: [Ubuntu](01-prerequisites/ubuntu/README.md) and [RHEL](01-prerequisites/rhel/README.md), 14 of 16 each (external port check after platform install)
+- [x] 01-prerequisites: [Ubuntu](01-prerequisites/ubuntu/README.md) and [RHEL](01-prerequisites/rhel/README.md), complete (item 13 separate mail volume skipped by choice)
 - [ ] 02-deployment: Zimbra (RHEL / Ubuntu)
 - [ ] 02-deployment: Carbonio (RHEL / Ubuntu)
 - [ ] 02-deployment: Stalwart (RHEL / Ubuntu)

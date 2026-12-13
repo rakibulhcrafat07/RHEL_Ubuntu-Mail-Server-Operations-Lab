@@ -2,7 +2,7 @@
 
 Server: `mail01.lab.example.com`, Red Hat Enterprise Linux 9.9 (Plow), VirtualBox lab. Date: 2026-12-13 (Asia/Dhaka).
 
-**Status: 14 of 16 done.** Item 9 (external port check) is partly done from Kali (Step 11); the full check follows the platform install. Item 13 (separate mail-store volume) skipped on purpose for the lab.
+**Status: complete.** 15 of 16 done; item 13 (separate mail-store volume) skipped on purpose for the lab.
 
 All screenshots are in [`screenshots/`](screenshots/). Personal details (account name, Windows user name, MAC address, machine ID) are greyed out, following [`SANITIZATION.md`](../../SANITIZATION.md).
 
@@ -18,7 +18,7 @@ All screenshots are in [`screenshots/`](screenshots/). Personal details (account
 | 6 | PTR record | `dig +short -x 192.168.1.126` | `mail01.lab.example.com.` | [16](screenshots/16-dnsmasq-dns-backup.png) | ✅ |
 | 7 | Time sync | `timedatectl` | Asia/Dhaka, synchronized: yes | [13](screenshots/13-hosts-time-dnf-update.png) | ✅ |
 | 8 | Resolver | `nmcli con mod enp0s3 ipv4.dns 127.0.0.1` | `127.0.0.1` (dnsmasq), google.com resolves | [16](screenshots/16-dnsmasq-dns-backup.png) | ✅ |
-| 9 | Ports reachable from outside | `nc -vz 192.168.1.126 <port>` from Kali (Step 11) | Partly: ping OK, 22 `open`, 25 `Connection refused` (no MTA yet). Full check after platform install | [19](screenshots/19-kali-reachability.png) | ⏳ |
+| 9 | Network path and firewall from outside | `ping`, `nc -vz 192.168.1.126 22/25` from Kali (Step 11) | ping OK, 22 `open`, 25 `Connection refused` = reachable, firewall allows. Open mail ports + SMTP banner are checked in `02-deployment/` | [19](screenshots/19-kali-reachability.png) | ✅ |
 | 10 | Outbound port 25 | `timeout 5 bash -c 'echo > /dev/tcp/<remote-mx>/25'` | `PORT 25 OPEN` | [15](screenshots/15-firewall-port25-selinux-locale.png) | ✅ |
 | 11 | Firewall | `sudo firewall-cmd --list-services` | firewalld running, mail services allowed | [15](screenshots/15-firewall-port25-selinux-locale.png) | ✅ |
 | 12 | SELinux mode | `getenforce` | `Enforcing` | [15](screenshots/15-firewall-port25-selinux-locale.png) | ✅ |
@@ -503,7 +503,17 @@ nc -vz $U 25
 
 ![Kali reachability test](screenshots/19-kali-reachability.png)
 
-**Result for checklist item 9:** partly done. The network path and firewall are proven from outside. The full open-port check (25, 465, 587, 993, ...) with `../../scripts/mail-diag.sh` is repeated after a platform is installed in `02-deployment/`.
+**Result for checklist item 9: done for prerequisites.** From outside (Kali), the server is reachable and the firewall lets traffic through to the right ports.
+
+**The other half (not tested yet, moved to `02-deployment/`):** after a platform is installed, from Kali:
+
+| Check | Command | Expected |
+|---|---|---|
+| Mail ports open | `nc -vz 192.168.1.126 25 465 587 993 995 443` | every port `open` |
+| SMTP greeting (banner) | `nc 192.168.1.126 25` | a line starting with `220 ... ESMTP` |
+| Full health check | `./scripts/mail-diag.sh lab.example.com <fqdn>` | ports open, TLS certificates shown |
+
+This is tracked in the post-install checklist of each platform under [`02-deployment/rhel/`](../../02-deployment/rhel/README.md).
 
 ---
 

@@ -7,4 +7,4 @@
 - prerequisites/rhel: mail01 (RHEL 9.9) results, steps and 18 screenshots (14 of 16 ticked)
 - README: lab servers table and status; docs: real lab topology, case log (5 cases), references; prerequisites: side-by-side results and lessons learned
 - deployment: split into rhel/ and ubuntu/, one README per platform (Zimbra, Carbonio, Stalwart)
-- prerequisites: item 9 partly done, Kali reachability test (ping, ports 22/25) on both VMs
+- prerequisites: item 9 done (Kali reachability); open-port and SMTP banner check moved to 02-deployment post-install

@@ -48,6 +48,11 @@ Install Zimbra on `mail02-ubuntu` in a documented, repeatable way.
 - [ ] DKIM key generated and published ([`03-dns-and-deliverability/`](../../../03-dns-and-deliverability/README.md))
 - [ ] Backup configured ([`07-backup-restore/`](../../../07-backup-restore/README.md))
 - [ ] Monitoring configured ([`08-monitoring-logging/`](../../../08-monitoring-logging/README.md))
+- [ ] External port check from Kali (second half of prerequisites item 9):
+  ```bash
+  nc -vz 192.168.1.159 25 465 587 993 995 443   # expected: every port "open"
+  nc 192.168.1.159 25                           # expected: "220 ... ESMTP" banner, then type QUIT
+  ```
 - [ ] New snapshot after a working install
 
 ## Verification
@@ -55,7 +60,7 @@ Install Zimbra on `mail02-ubuntu` in a documented, repeatable way.
 ```bash
 sudo su - zimbra -c "zmcontrol status"
 sudo ss -tulnp | grep -E ':(25|465|587|143|993|110|995|443|7071)\b'
-# from Kali (prerequisites item 9):
+# from Kali (full health check):
 ./scripts/mail-diag.sh lab.example.com mail02.lab.example.com
 ```
 
