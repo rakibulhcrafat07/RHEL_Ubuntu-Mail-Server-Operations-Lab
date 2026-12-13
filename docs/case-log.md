@@ -7,5 +7,5 @@
 | 2026-12-12 | Ubuntu 22.04 (mail02) | Storage | `/` only 38 GB of 80 GB | Installer's default LVM layout | `lvextend -l +100%FREE` + `resize2fs` | `01-prerequisites/ubuntu/` Step 5.4 |
 | 2026-12-13 | Ubuntu 22.04 (mail02) | DNS | dnsmasq: port 53 already in use | systemd-resolved stub on 127.0.0.53:53 | `listen-address` + `bind-interfaces` | `01-prerequisites/ubuntu/` Step 7 |
 | 2026-12-13 | RHEL 9.9 (mail01) | Prerequisites | Host name `mail.lab.example.com` | Typo in installer | `hostnamectl set-hostname mail01.lab.example.com` | `01-prerequisites/rhel/` Step 5 |
-| 2026-12-14 | Carbonio 26.9.3 (mail02) | Deployment | ws-collaboration and videoserver stuck `activating` | RabbitMQ `ACCESS_REFUSED` after chat setup timed out during install | Open | `02-deployment/ubuntu/carbonio/` Step 6 |
+| 2026-12-14 | Carbonio 26.9.3 (mail02) | Deployment | ws-collaboration and videoserver stuck `activating` | RabbitMQ `invalid credentials`: Consul password ≠ RabbitMQ password (desync after install timeout); `rabbitmqctl` crashes with "OS monotonic time stepped backwards" (VM clock) | Unresolved, stopped by choice | `02-deployment/ubuntu/carbonio/` Step 6 |
 | 2026-12-14 | Carbonio 26.9.3 (mail02) | Firewall | Admin panel 6071 timed out | No ufw rule for 6071 | `ufw allow 6071/tcp` | `02-deployment/ubuntu/carbonio/` Step 8 |

@@ -7,7 +7,7 @@ Deployment, onboarding, operations and troubleshooting runbooks for self-hosted 
 | VM | OS | FQDN | IP (lab) | vCPU / RAM / disk | Snapshot | Status |
 |---|---|---|---|---|---|---|
 | `mail01-rhel9` | RHEL 9.9 | `mail01.lab.example.com` | `192.168.1.126` | 4 / 8 GB / 80 GB | `01-prereq-done` | Prerequisites done; kept for RHCSA practice |
-| `mail02-ubuntu` | Ubuntu 22.04.5 LTS | `mail02.lab.example.com` | `192.168.1.159` | 4 / 16 GB / 80 GB | `01-base-clean` | Carbonio CE 26.9.3 installed |
+| `mail02-ubuntu` | Ubuntu 22.04.5 LTS | `mail02.lab.example.com` | `192.168.1.159` | 4 / 16 GB / 80 GB | `01-base-clean` | Carbonio CE 26.9.3: complete for mail (final) |
 
 Host: Windows PC with VirtualBox (bridged network). No public domain yet: each VM runs `dnsmasq` as lab DNS for `lab.example.com` (A, MX, PTR). Topology: [`docs/architecture.md`](docs/architecture.md).
 
@@ -49,7 +49,7 @@ DKIM_SELECTOR=<selector> ./scripts/mail-diag.sh example.com mail.example.com
 ## Status
 
 - [x] 01-prerequisites: [Ubuntu](01-prerequisites/ubuntu/README.md) and [RHEL](01-prerequisites/rhel/README.md), complete (item 13 separate mail volume skipped by choice)
-- [x] 02-deployment: [Carbonio CE on Ubuntu](02-deployment/ubuntu/carbonio/README.md) (mail fully tested; chat/video open issue)
+- [x] 02-deployment: [Carbonio CE on Ubuntu](02-deployment/ubuntu/carbonio/README.md) (final: complete for mail; chat/video unresolved, stopped by choice)
 - [ ] 02-deployment: Stalwart on Ubuntu (mail03, planned)
 - [ ] 03-dns-and-deliverability
 - [ ] 04-tls-certificates

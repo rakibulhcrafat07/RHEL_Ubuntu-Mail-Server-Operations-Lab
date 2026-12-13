@@ -3,7 +3,7 @@
 Server: `mail02.lab.example.com` (`192.168.1.159`), Ubuntu 22.04.5 LTS, VirtualBox lab.
 Installed: **2026-12-14** (Asia/Dhaka). Carbonio CE version: **26.9.3**.
 
-**Status: working. Mail is fully tested. One open issue: chat/video.**
+**Status: final. Carbonio is complete for mail: every mail test passed ✅. Chat/video is unresolved ⚠️: the cause was found, and work was stopped by choice (see Step 6 and the [troubleshooting log](#chatvideo-troubleshooting-log-unresolved)).**
 
 | Part | Status |
 |---|---|
@@ -13,7 +13,7 @@ Installed: **2026-12-14** (Asia/Dhaka). Carbonio CE version: **26.9.3**.
 | Domain settings (HTTPS, port 443, Dhaka time zone, default COS) | ✅ (Step 12) |
 | External port check from Kali | ✅ (Step 13) |
 | Mail client (Thunderbird on Windows): IMAP 993 + SMTP 587 | ✅ (Step 14) |
-| Workstream Collaboration (chat) and Video Server | ⚠️ open: stuck in `activating` (RabbitMQ `ACCESS_REFUSED`), see Step 6 |
+| Workstream Collaboration (chat) and Video Server | ⚠️ unresolved, stopped by choice: RabbitMQ password mismatch, see [troubleshooting log](#chatvideo-troubleshooting-log-unresolved) |
 
 This file has two parts:
 1. **[Part A: Theory](#part-a-theory)**: the basic ideas behind a mail server, in plain words, with simple examples.
@@ -342,7 +342,7 @@ The 4 extra services: `active`, `activating`, `activating`, `activating` (messag
 
 ![zmcontrol status](screenshots/03-zmcontrol-status.png)
 
-## Step 6: Open issue: chat and video stuck in "activating" ⚠️
+## Step 6: Chat and video stuck in "activating" (unresolved) ⚠️
 
 ```bash
 systemctl status carbonio-ws-collaboration --no-pager | head -15
@@ -376,9 +376,9 @@ carbonio-message-broker-consul-check: Retry 1/3: Carbonio message broker not rea
 2. Re-ran the pending setups with the Consul (service-discover) token loaded (token length 36, as expected).
 3. Result: the policy was written to Consul, but the service **timed out again**.
 
-**Status: open, fix in progress.** Mail itself (send, receive, webmail, admin, IMAP/SMTP clients) does not need chat or video.
+**Status: unresolved, stopped by choice.** Mail itself (send, receive, webmail, admin, IMAP/SMTP clients) does not need chat or video. The full investigation is in the [troubleshooting log](#chatvideo-troubleshooting-log-unresolved) near the end of this file.
 
-Next ideas: check the broker log in `/var/log/carbonio/`, check that the RabbitMQ user for ws-collaboration exists, then re-run the setup.
+First ideas (before the deeper look): check the broker log in `/var/log/carbonio/`, check that the RabbitMQ user for ws-collaboration exists, then re-run the setup.
 
 ## Step 7: Set the admin password
 
@@ -592,7 +592,7 @@ What happened (real):
 - [x] Domain best-practice settings: `https`, port `443`, time zone Asia/Dhaka, default COS (Step 12)
 - [x] External port check from Kali: all mail ports open, SMTP banner OK (Step 13)
 - [x] Mail client test: Thunderbird IMAP 993 + SMTP 587 (Step 14)
-- [ ] Fix Workstream Collaboration / Video Server (`ACCESS_REFUSED`) ⚠️ (Step 6)
+- [ ] Fix Workstream Collaboration / Video Server (`ACCESS_REFUSED`) ⚠️ unresolved, stopped by choice (see troubleshooting log)
 - [ ] AppArmor checked after install, no denials (`journalctl -k | grep -i apparmor`)
 - [ ] TLS certificate installed ([`04-tls-certificates/`](../../../04-tls-certificates/README.md))
 - [ ] DKIM key generated and published ([`03-dns-and-deliverability/`](../../../03-dns-and-deliverability/README.md))
@@ -605,13 +605,123 @@ What happened (real):
 | Date | Issue | Cause | Fix / status |
 |---|---|---|---|
 | 2026-12-14 | Install ends with ws-collaboration timeout | Chat setup could not finish during install | Core works. See Step 6 ⚠️ |
-| 2026-12-14 | ws-collaboration and videoserver stuck `activating` | RabbitMQ `ACCESS_REFUSED` for the chat service | Re-ran pending setups with Consul token: timed out again. Open ⚠️ |
+| 2026-12-14 | ws-collaboration and videoserver stuck `activating` | RabbitMQ `ACCESS_REFUSED` for the chat service | Re-ran pending setups with Consul token: timed out again. Root cause: RabbitMQ password mismatch. Unresolved, stopped by choice ⚠️ (troubleshooting log) |
 | 2026-12-14 | `carbonio-message-dispatcher-migration` not found | Old guide; command removed in 26.9.3 | Not needed: script runs `db-bootstrap`, dispatcher setup OK |
 | 2026-12-14 | Admin panel 6071 timed out | No firewall rule for 6071 | `sudo ufw allow 6071/tcp` |
 | 2026-12-14 | Commands lost when pasting many lines | After a `sudo` password prompt (or inside `sudo -i`), the pasted lines were eaten by the prompt | Run `sudo -v` first, or paste one command at a time |
 | 2026-12-14 | Thunderbird "Can't find a server" | Self-signed certificate; auto setup does not trust it | Enter settings by hand, add certificate exceptions for 993 and 587 |
 | 2026-12-14 | New Outlook cannot add the account | New Outlook syncs IMAP through Microsoft's cloud, which cannot reach a private LAN | Use Thunderbird or classic Outlook |
 | 2026-12-14 | Kali could not reach the VMs | Kali used an old static profile | Bridged adapter + DHCP profile "Auto Ethernet" |
+
+## Chat/video troubleshooting log (unresolved)
+
+Final state: **unresolved, stopped by choice** (2026-12-14). The root cause was found, but the fix could not be applied because of a second problem (the VM clock). This lab is now used for learning only.
+
+### 1. Symptom
+
+| Service | State | Key log line |
+|---|---|---|
+| `carbonio-ws-collaboration` (chat) | `activating`, never `active` | `AuthenticationFailureException: ACCESS_REFUSED - Login was refused using authentication mechanism PLAIN` |
+| `carbonio-videoserver` (video) | `activating` | `Carbonio message broker not ready, retrying in 10 seconds` |
+
+The video server only waits for the broker. The chat service is the one being refused.
+
+### 2. Root cause: wrong password between Consul and RabbitMQ
+
+The broker's own log:
+
+```bash
+journalctl -u carbonio-message-broker -n 30 --no-pager | grep -iE "refused|auth|user" | tail -10
+```
+
+Real output (repeats about every 2 minutes):
+
+```text
+rabbitmq-server[6993]: ... [error] <0.5368.0> PLAIN login refused: user 'carbonio-message-broker' - invalid credentials
+rabbitmq-server[6993]: ... [error] <0.5643.0> PLAIN login refused: user 'carbonio-message-broker' - invalid credentials
+```
+
+**In simple words:**
+- Carbonio keeps the broker's username and password in **Consul KV** (a small key/value store inside service-discover).
+- RabbitMQ keeps its **own** copy of the user and password.
+- Services read the password from Consul and try to log in to RabbitMQ. RabbitMQ says "invalid credentials". So the two copies **do not match**.
+- Most likely they got out of sync when the chat setup timed out during the install.
+
+### 3. Reading the password keys from Consul (as root)
+
+As a normal user this fails with `Permission denied` (the credential files are root-only). So run it with `sudo -i`:
+
+```bash
+sudo -i
+export CONSUL_HTTP_TOKEN=$(cat /var/lib/service-discover/password | gpg --batch --yes --passphrase-fd 0 -qdo - /etc/zextras/service-discover/cluster-credentials.tar.gpg | tar xOf - consul-acl-secret.json | jq .SecretID -r)
+echo ${#CONSUL_HTTP_TOKEN}                      # length only, never print the token
+consul kv get -recurse carbonio-message-broker/ | sed -E 's/^([^:]*password[^:]*:).*/\1 ***/I'   # hide passwords
+```
+
+Real output:
+
+```text
+36
+carbonio-message-broker/admin/password: ***
+carbonio-message-broker/admin/username:carbonio-message-broker-admin
+carbonio-message-broker/default/password: ***
+carbonio-message-broker/default/username:carbonio-message-broker
+```
+
+The token has the right length (36), and Consul has two broker users: `carbonio-message-broker` (normal) and `carbonio-message-broker-admin`.
+
+### 4. Finding and running `rabbitmqctl`
+
+`rabbitmqctl` is RabbitMQ's admin tool. It is **not** on the normal `PATH` (Ubuntu suggests `apt install rabbitmq-server`: do **not** do that, Carbonio has its own copy).
+
+| Finding | Value |
+|---|---|
+| Tool location | `/opt/zextras/common/lib/rabbitmq/lib/rabbitmq_server-4.2.5/sbin/rabbitmqctl` |
+| Broker runs as | user `carbonio-message-broker` (`ps -o user= -C beam.smp`) |
+| Needs Erlang `escript` on PATH | `/opt/zextras/common/lib/erlang/erts-15.2.7.6/bin` (otherwise: `/usr/bin/env: 'escript': No such file or directory`) |
+| Run from `/tmp`, not `/root` | from `/root` the broker user cannot read the folder: `File operation error: eacces. Target: no_dot_erlang.boot` |
+
+```bash
+RMQ=/opt/zextras/common/lib/rabbitmq/lib/rabbitmq_server-4.2.5/sbin/rabbitmqctl
+RUSER=$(ps -o user= -C beam.smp | head -1)
+EPATH=/opt/zextras/common/lib/erlang/erts-15.2.7.6/bin
+cd /tmp
+sudo -u $RUSER -H env PATH=$EPATH:$PATH $RMQ list_users
+```
+
+### 5. Blocker: the VM clock goes backwards
+
+Every run of `rabbitmqctl` crashed, also with `ERL_FLAGS="+c false"`:
+
+```text
+OS monotonic time stepped backwards!
+Previous time: 3603728001284
+Current time:  3603727996858
+Aborted (core dumped)
+```
+
+**In simple words:** Erlang (the language RabbitMQ is written in) checks that the computer's clock only moves forward. In this VM the clock sometimes jumps a tiny bit **backwards**, so Erlang stops itself on purpose.
+
+Likely cause: an unstable clock source in the VirtualBox VM (for example VirtualBox running on top of Windows Hyper-V, or TSC problems). This is probably also why the chat/video setup **timed out during the install** in the first place.
+
+### 6. Next steps (only if this is ever resumed)
+
+1. Check the clock source:
+   ```bash
+   cat /sys/devices/system/clocksource/clocksource0/current_clocksource
+   cat /sys/devices/system/clocksource/clocksource0/available_clocksource
+   sudo dmesg | grep -i -E "tsc|clocksource"
+   ```
+2. Switch to a stable clock source, or fix the VirtualBox / Hyper-V TSC setting on the Windows host.
+3. When `rabbitmqctl list_users` works, set RabbitMQ's password to the one stored in Consul:
+   `rabbitmqctl change_password carbonio-message-broker '<value from Consul>'`
+4. Re-run the pending setups `611-ws-collaboration` and `621-videoserver`, then restart both services and check `systemctl status`.
+
+### What this taught
+- `ACCESS_REFUSED` on the client side means: **look at the server's log** (here RabbitMQ) to see which user is refused and why.
+- Carbonio stores service passwords in Consul. If the install stops half way, Consul and the service can disagree.
+- A VM's clock matters: Erlang programs (RabbitMQ) refuse to run when time goes backwards.
+- Never print secrets: print only the length of a token, and mask passwords with `sed`.
 
 ## Lessons learned
 - Check the vendor RAM minimum **before** installing. Carbonio needs 16 GB.
