@@ -1,11 +1,5 @@
-# Deployment on RHEL (`mail01-rhel9`)
+# Deployment on RHEL
 
-Server: `mail01.lab.example.com` (`192.168.1.126`), RHEL 9.9. Prerequisites: [`01-prerequisites/rhel/`](../../01-prerequisites/rhel/README.md). Restore point: snapshot `01-prereq-done`.
+**Not planned now.** The RHEL VM `mail01-rhel9` (`192.168.1.126`) is kept for RHCSA practice (see [`10-rhcsa-practice/`](../../10-rhcsa-practice/README.md)).
 
-| Platform | Record | Status |
-|---|---|---|
-| Zimbra | [`zimbra/`](zimbra/README.md) | Not installed |
-| Carbonio CE | [`carbonio/`](carbonio/README.md) | Not installed |
-| Stalwart | [`stalwart/`](stalwart/README.md) | Not installed |
-
-Install **one platform at a time** on this VM. Before trying another platform, restore the snapshot, so the platforms never share one system.
+Its prerequisites are complete ([`01-prerequisites/rhel/`](../../01-prerequisites/rhel/README.md)), so a platform can be added here later.

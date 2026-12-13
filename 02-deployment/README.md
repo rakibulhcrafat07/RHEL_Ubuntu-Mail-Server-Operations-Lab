@@ -1,49 +1,38 @@
 # Deployment
 
 ## Objective
-Install each mail platform on each OS, and record every real step (commands, output, screenshots).
+Install mail platforms in the lab and record every real step: commands, output, screenshots, problems and fixes.
+
+## Plan
+
+| Platform | OS / VM | Status | Record |
+|---|---|---|---|
+| **Carbonio CE 26.9.3** | Ubuntu 22.04 / `mail02-ubuntu` (16 GB RAM) | ✅ working, ⚠️ chat/video open issue | [`ubuntu/carbonio/`](ubuntu/carbonio/README.md) |
+| **Stalwart** | Ubuntu 22.04 / `mail03-stalwart` (clone of mail02, `.160`) | ⏳ planned | [`ubuntu/stalwart/`](ubuntu/stalwart/README.md) |
+| Zimbra | | Dropped for now | |
+| (none) | RHEL 9.9 / `mail01-rhel9` | Kept for RHCSA practice | [`rhel/`](rhel/README.md) |
 
 ## Layout
-
-The folder is split by OS first, then by platform, the same way as `01-prerequisites/`:
 
 ```text
 02-deployment/
 ├── README.md            ← this file
 ├── comparison.md        ← platforms compared, filled from real installs
-├── rhel/                ← mail01-rhel9 (192.168.1.126)
+├── ubuntu/
 │   ├── README.md
-│   ├── zimbra/README.md
-│   ├── carbonio/README.md
-│   └── stalwart/README.md
-└── ubuntu/              ← mail02-ubuntu (192.168.1.159)
-    ├── README.md
-    ├── zimbra/README.md
-    ├── carbonio/README.md
-    └── stalwart/README.md
+│   ├── carbonio/        ← README.md + screenshots/
+│   └── stalwart/        ← README.md
+└── rhel/
+    └── README.md        ← not planned now
 ```
 
-Each platform README holds everything for that install: pre-install checks, the exact commands, real output, screenshots (in a `screenshots/` folder next to it), verification, known issues and lessons learned.
-
-## Status
-
-| Platform | RHEL (mail01) | Ubuntu (mail02) |
-|---|---|---|
-| Zimbra | [Not installed](rhel/zimbra/README.md) | [Not installed](ubuntu/zimbra/README.md) |
-| Carbonio CE | [Not installed](rhel/carbonio/README.md) | [Not installed](ubuntu/carbonio/README.md) |
-| Stalwart | [Not installed](rhel/stalwart/README.md) | [Not installed](ubuntu/stalwart/README.md) |
-
-## Before you pick a platform
-
-| | Zimbra | Carbonio CE | Stalwart |
-|---|---|---|---|
-| RAM on our 8 GB VMs | OK for a lab | ⚠️ Vendor minimum 16 GB | Light |
-| Own DNS cache on port 53 | Yes: clashes with our dnsmasq, decide first | Yes: clashes with our dnsmasq, decide first | No |
-| Data path | `/opt/zimbra` | `/opt/zextras` | `/opt/stalwart` |
-| Admin port | 7071 | 6071 | 8080 (setup) |
-| RHEL extras | Postfix must be off | CodeReady + EPEL repos, SELinux permissive | None |
+Each platform README has two parts:
+1. **Theory**: the basic ideas in plain English, with simple examples.
+2. **Install, step by step**: real commands, real output, screenshots, known issues, lessons learned.
 
 ## Rules
-1. One platform per VM at a time. Restore the snapshot before switching platform.
-2. Take a new snapshot after every working install.
-3. After each install, fill a column in [`comparison.md`](comparison.md).
+1. One platform per VM.
+2. Check the vendor RAM minimum first (Carbonio: 16 GB).
+3. Grey out passwords and personal details in screenshots. Never write real passwords in docs.
+4. Take a snapshot after every working install.
+5. After each install, fill a column in [`comparison.md`](comparison.md).

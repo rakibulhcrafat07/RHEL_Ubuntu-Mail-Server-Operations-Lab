@@ -6,8 +6,8 @@ Deployment, onboarding, operations and troubleshooting runbooks for self-hosted 
 
 | VM | OS | FQDN | IP (lab) | vCPU / RAM / disk | Snapshot | Status |
 |---|---|---|---|---|---|---|
-| `mail01-rhel9` | RHEL 9.9 | `mail01.lab.example.com` | `192.168.1.126` | 4 / 8 GB / 80 GB | `01-prereq-done` | Prerequisites done |
-| `mail02-ubuntu` | Ubuntu 22.04.5 LTS | `mail02.lab.example.com` | `192.168.1.159` | 4 / 8 GB / 80 GB | `01-base-clean` | Prerequisites done |
+| `mail01-rhel9` | RHEL 9.9 | `mail01.lab.example.com` | `192.168.1.126` | 4 / 8 GB / 80 GB | `01-prereq-done` | Prerequisites done; kept for RHCSA practice |
+| `mail02-ubuntu` | Ubuntu 22.04.5 LTS | `mail02.lab.example.com` | `192.168.1.159` | 4 / 16 GB / 80 GB | `01-base-clean` | Carbonio CE 26.9.3 installed |
 
 Host: Windows PC with VirtualBox (bridged network). No public domain yet: each VM runs `dnsmasq` as lab DNS for `lab.example.com` (A, MX, PTR). Topology: [`docs/architecture.md`](docs/architecture.md).
 
@@ -18,7 +18,7 @@ Every document follows one rule: **Objective → Steps → Verification → Trou
 | Folder | Content |
 |---|---|
 | `01-prerequisites/` | Pre-deployment checklist, split into [`ubuntu/`](01-prerequisites/ubuntu/README.md) and [`rhel/`](01-prerequisites/rhel/README.md) |
-| `02-deployment/` | Platform installs, split into [`rhel/`](02-deployment/rhel/README.md) and [`ubuntu/`](02-deployment/ubuntu/README.md), each with Zimbra, Carbonio, Stalwart |
+| `02-deployment/` | Platform installs: [Carbonio on Ubuntu](02-deployment/ubuntu/carbonio/README.md) (done), Stalwart (planned) |
 | `03-dns-and-deliverability/` | MX, SPF, DKIM, DMARC, PTR with verification |
 | `04-tls-certificates/` | Certificate issue, deploy, renew, expiry monitoring |
 | `05-onboarding/` | New domain, new user, client setup, migration, offboarding |
@@ -49,9 +49,8 @@ DKIM_SELECTOR=<selector> ./scripts/mail-diag.sh example.com mail.example.com
 ## Status
 
 - [x] 01-prerequisites: [Ubuntu](01-prerequisites/ubuntu/README.md) and [RHEL](01-prerequisites/rhel/README.md), complete (item 13 separate mail volume skipped by choice)
-- [ ] 02-deployment: Zimbra (RHEL / Ubuntu)
-- [ ] 02-deployment: Carbonio (RHEL / Ubuntu)
-- [ ] 02-deployment: Stalwart (RHEL / Ubuntu)
+- [x] 02-deployment: [Carbonio CE on Ubuntu](02-deployment/ubuntu/carbonio/README.md) (chat/video open issue)
+- [ ] 02-deployment: Stalwart on Ubuntu (mail03, planned)
 - [ ] 03-dns-and-deliverability
 - [ ] 04-tls-certificates
 - [ ] 05-onboarding

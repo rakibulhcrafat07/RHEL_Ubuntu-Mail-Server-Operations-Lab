@@ -1,11 +1,10 @@
-# Deployment on Ubuntu (`mail02-ubuntu`)
+# Deployment on Ubuntu
 
-Server: `mail02.lab.example.com` (`192.168.1.159`), Ubuntu 22.04.5 LTS. Prerequisites: [`01-prerequisites/ubuntu/`](../../01-prerequisites/ubuntu/README.md). Restore point: snapshot `01-base-clean`.
+| Platform | VM | FQDN / IP | Record | Status |
+|---|---|---|---|---|
+| Carbonio CE 26.9.3 | `mail02-ubuntu` | `mail02.lab.example.com` / `192.168.1.159` | [`carbonio/`](carbonio/README.md) | ✅ working, ⚠️ chat/video open issue |
+| Stalwart | `mail03-stalwart` (full clone of mail02) | `mail03.lab.example.com` / `192.168.1.160` (planned) | [`stalwart/`](stalwart/README.md) | ⏳ planned |
 
-| Platform | Record | Status |
-|---|---|---|
-| Zimbra | [`zimbra/`](zimbra/README.md) | Not installed |
-| Carbonio CE | [`carbonio/`](carbonio/README.md) | Not installed |
-| Stalwart | [`stalwart/`](stalwart/README.md) | Not installed |
+Prerequisites: [`01-prerequisites/ubuntu/`](../../01-prerequisites/ubuntu/README.md).
 
-Install **one platform at a time** on this VM. Before trying another platform, restore the snapshot, so the platforms never share one system.
+One platform per VM. Stalwart gets its own VM (a clone), so Carbonio on mail02 stays untouched.

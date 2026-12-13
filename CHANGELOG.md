@@ -8,3 +8,4 @@
 - README: lab servers table and status; docs: real lab topology, case log (5 cases), references; prerequisites: side-by-side results and lessons learned
 - deployment: split into rhel/ and ubuntu/, one README per platform (Zimbra, Carbonio, Stalwart)
 - prerequisites: item 9 done (Kali reachability); open-port and SMTP banner check moved to 02-deployment post-install
+- deployment: Carbonio CE 26.9.3 on Ubuntu (mail02) documented A to Z with theory and 11 screenshots; Zimbra dropped, RHEL kept for RHCSA, Stalwart planned on mail03
