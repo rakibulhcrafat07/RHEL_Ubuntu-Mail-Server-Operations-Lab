@@ -24,7 +24,7 @@ Both checklists cover the same 16 items, in the same order, so results can be co
 | 6 | PTR record | ✅ | ✅ |
 | 7 | Time sync | ✅ | ✅ |
 | 8 | Resolver | ✅ dnsmasq | ✅ dnsmasq |
-| 9 | Ports from outside | ⏳ after install | ⏳ after install |
+| 9 | Ports from outside | ⏳ Kali: ping OK, 22 open, 25 refused (no MTA yet) | ⏳ Kali: ping OK, 22 open, 25 refused (no MTA yet) |
 | 10 | Outbound 25 | ✅ open | ✅ open |
 | 11 | Firewall | ✅ ufw | ✅ firewalld |
 | 12 | MAC security | ✅ AppArmor enforce | ✅ SELinux Enforcing |

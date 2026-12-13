@@ -8,7 +8,7 @@ flowchart LR
   R --- HOST[Windows PC<br/>VirtualBox host<br/>192.168.1.129]
   R --- M1[mail01-rhel9<br/>RHEL 9.9<br/>192.168.1.126]
   R --- M2[mail02-ubuntu<br/>Ubuntu 22.04.5<br/>192.168.1.159]
-  R --- K[Kali VM<br/>test client]
+  R --- K[Kali VM<br/>test client<br/>192.168.1.198]
   M1 --> D1[(dnsmasq<br/>lab DNS)]
   M2 --> D2[(dnsmasq<br/>lab DNS)]
   M1 -.backup.-> B1[(/backup)]

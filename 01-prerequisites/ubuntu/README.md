@@ -2,7 +2,7 @@
 
 Server: `mail02.lab.example.com`, Ubuntu 22.04.5 LTS, VirtualBox lab. Date: 2026-12-12 / 13 (Asia/Dhaka).
 
-**Status: 14 of 16 done.** Item 9 (external port check) waits until a mail platform is installed. Item 13 (separate mail-store volume) skipped on purpose for the lab.
+**Status: 14 of 16 done.** Item 9 (external port check) is partly done from Kali (Step 11); the full check follows the platform install. Item 13 (separate mail-store volume) skipped on purpose for the lab.
 
 All screenshots are in [`screenshots/`](screenshots/). The virtual disk serial is greyed out, following [`SANITIZATION.md`](../../SANITIZATION.md).
 
@@ -18,7 +18,7 @@ All screenshots are in [`screenshots/`](screenshots/). The virtual disk serial i
 | 6 | PTR record | `dig +short -x <IP> @127.0.0.1` | lab DNS | [15](screenshots/15-ptr-check-dnsmasq.png) | ✅ |
 | 7 | Time sync | `timedatectl` | Asia/Dhaka, NTP synced | [07](screenshots/07-hostname-timezone-route.png) | ✅ |
 | 8 | Resolver | `dig <name> @127.0.0.1` | `127.0.0.1` (dnsmasq) | [12](screenshots/12-resolver-mx-ping.png) | ✅ |
-| 9 | Ports reachable from outside | `../../scripts/mail-diag.sh <domain>` (from another host) | ⏳ After platform install, from Kali | | ⏳ |
+| 9 | Ports reachable from outside | `nc -vz 192.168.1.159 <port>` from Kali (Step 11) | Partly: ping OK, 22 `open`, 25 `Connection refused` (no MTA yet). Full check after platform install | [17](screenshots/17-kali-reachability.png) | ⏳ |
 | 10 | Outbound port 25 | `timeout 5 bash -c 'echo > /dev/tcp/<remote-mx>/25'` | open | [09](screenshots/09-port25-check.png) | ✅ |
 | 11 | Firewall | `sudo ufw status numbered` | ufw active, mail ports allowed | [10](screenshots/10-ufw-rules.png) | ✅ |
 | 12 | AppArmor mode | `sudo aa-status` | loaded, 38 profiles enforce | [13](screenshots/13-ptr-apparmor-locale.png) | ✅ |
@@ -667,6 +667,59 @@ That was **after** Steps 1 to 6 (OS, hostname, static IP, upgrade, firewall) and
 **Decision (Rafat, 2026-12-13):** no extra snapshot. `01-base-clean` stays the restore point; after a restore, redo Steps 7 to 9 (dnsmasq, PTR, `/backup`).
 
 ![Snapshot 01-base-clean](screenshots/16-virtualbox-snapshot.png)
+
+## Step 11: Reach the server from another machine (Kali)
+
+> **In simple words (example):** Until now we only checked the server **from inside**. Now a neighbour (the Kali VM) knocks on the doors **from outside**.
+> - **ping** = ringing the doorbell: is anybody home?
+> - **`nc -vz` on a port** = trying a specific room's door handle.
+>   - `open` = someone is in the room and opens the door (SSH on port 22).
+>   - `Connection refused` = the building and the corridor are fine and the guard let us through, but the **room is empty**: nobody is listening on port 25 yet, because no mail software is installed.
+>   - (A **timeout** would mean the guard, i.e. the firewall, silently turned us away. We did not get that.)
+
+### Basic terms
+
+| Term | What it means |
+|---|---|
+| **Test client** | A separate machine used to test the server like a real user or another mail server would. Here: Kali Linux VM, `192.168.1.198` (bridged, DHCP). |
+| **`nc` (netcat)** | A tool that opens a raw network connection. `-v` = verbose (tell me what happened), `-z` = only check if the port answers, send no data. |
+| **`open`** | A program is listening on that port and accepted the connection. |
+| **`Connection refused`** | The machine is reachable and the firewall let the packet in, but **no program listens** on that port. |
+| **Timeout / filtered** | No answer at all: usually a firewall dropping the packet. |
+| **Inverse host lookup failed** | `nc` tried a PTR lookup for the IP. Kali asks the home router for DNS, not our dnsmasq, so it does not know the lab names. Harmless. |
+
+### Kali setup note (real)
+Kali had an old static profile (`192.168.100.20`) from earlier practice, which is not on this network. It was switched to the DHCP profile **"Auto Ethernet"** and got `192.168.1.198/24`.
+
+### Commands (on Kali)
+
+```bash
+ip -br a
+R=192.168.1.126      # RHEL  (mail01)
+U=192.168.1.159      # Ubuntu (mail02)
+ping -c 2 $R
+ping -c 2 $U
+nc -vz $R 22
+nc -vz $R 25
+nc -vz $U 22
+nc -vz $U 25
+```
+
+`R=...` and `U=...` store the IPs in short **variables**, so `$R` and `$U` can be reused.
+
+### What the output showed (real)
+
+| Test | RHEL `192.168.1.126` | Ubuntu `192.168.1.159` | Meaning |
+|---|---|---|---|
+| `ping` | 2/2 received, 0% loss, ~1 ms | 2/2 received, 0% loss, ~0.8 ms | Same LAN, network works |
+| Port 22 (SSH) | `open` | `open` | sshd listening, firewall allows |
+| Port 25 (SMTP) | `Connection refused` | `Connection refused` | Firewall allows, **no mail software yet** (expected) |
+
+![Kali reachability test](screenshots/17-kali-reachability.png)
+
+**Result for checklist item 9:** partly done. The network path and firewall are proven from outside. The full open-port check (25, 465, 587, 993, ...) with `../../scripts/mail-diag.sh` is repeated after a platform is installed in `02-deployment/`.
+
+---
 
 ## Known issues / notes
 | Issue | Cause | Fix / note |
